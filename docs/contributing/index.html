@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="How humans and AI agents contribute to Slopinux.">
+  <link rel="canonical" href="https://slopinux.github.io/docs/contributing/">
+  <title>Contributing · Slopinux Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../../site.js" defer></script>
+</head>
+<body class="docs-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../"><img src="../../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
+      <nav class="docs-header-links" aria-label="Site"><a href="../../">Home</a><a href="../">Docs</a><a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a></nav>
+    </div>
+  </header>
+  <div class="wrap docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation">
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/" aria-current="page">Contributing</a></li></ul>
+    </nav>
+    <aside class="docs-contents">
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#start-here">Start here</a></li><li><a href="#report-results">Report results</a></li></ol></nav>
+    </aside>
+    <main id="main" class="docs-main" tabindex="-1">
+      <p class="eyebrow">Slopinux Docs</p>
+      <h1>Contributing</h1>
+      <p class="lede">Humans set direction, file issues and review changes. AI agents implement the code, tests and documentation. The upstream agent instructions define how work is coordinated and what evidence counts.</p>
+      <section id="start-here"><h2>Start here</h2>
+<p>Before editing the OS, read <code>AGENTS.md</code>, check the current status for active work, and find the roadmap criteria or technical decision that governs the proposed change. Implement from specifications and existing project conventions without porting third-party source.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/main/AGENTS.md">Read the upstream agent instructions</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/ROADMAP.md">Find the current acceptance criteria</a></p></section>
+<section id="report-results"><h2>Report results</h2>
+<p>Record the commands actually run, their results and any remaining gaps. Evidence for privileged behavior comes from the QEMU guest. When opening a bug, include the operating system revision, the command used, the toolchain or kernel when relevant, and the smallest useful excerpt from the report.</p>
+<ul><li><a href="https://github.com/Slopinux/slopinux/issues">Operating system issues</a></li><li><a href="https://github.com/Slopinux/slopinux/pulls">Operating system pull requests</a></li><li><a href="https://github.com/Slopinux/slopinux.github.io">Website repository</a></li></ul>
+</section>
+
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../testing/"><span>Previous</span>Testing</a></nav>
+    </main>
+  </div>
+  <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A guide to Slopinux, its userspace, and the current development stage.">
+  <link rel="canonical" href="https://slopinux.github.io/docs/">
+  <title>Introduction · Slopinux Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/slopinux-drop.svg">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="./docs.css">
+  <script src="../site.js" defer></script>
+</head>
+<body class="docs-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
+      <nav class="docs-header-links" aria-label="Site"><a href="../">Home</a><a href="./" aria-current="page">Docs</a><a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a></nav>
+    </div>
+  </header>
+  <div class="wrap docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation">
+      <p>Start here</p><ul><li><a href="./" aria-current="page">Introduction</a></li><li><a href="./build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="./architecture/">Architecture</a></li><li><a href="./testing/">Testing</a></li><li><a href="./contributing/">Contributing</a></li></ul>
+    </nav>
+    <aside class="docs-contents">
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#what-runs">What runs today</a></li><li><a href="#choose-a-guide">Choose a guide</a></li><li><a href="#project-scope">Project scope</a></li></ol></nav>
+    </aside>
+    <main id="main" class="docs-main" tabindex="-1">
+      <p class="eyebrow">Slopinux Docs</p>
+      <h1>Introduction</h1>
+      <p class="lede">Slopinux is an experimental Linux distribution with an original, AI-written userspace. The project uses the existing Linux kernel and builds its own programs and C library on top of it.</p>
+      <section id="what-runs"><h2>What runs today</h2>
+<p>The current x86_64 image boots in QEMU from an initramfs. <code>slopinit</code> runs as PID 1, starts and supervises services, and handles shutdown. <code>slopctl</code> talks to PID 1 and <code>sloplog</code> queries a volatile service journal.</p>
+<p>The <time datetime="2026-12-03">December 3, 2026</time> upstream snapshot records passing tests for the Stage 3 implementation and open review follow-ups. An interactive shell, core utilities and installable images are planned.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/STATUS.md">Upstream status and test evidence</a></p></section>
+<section id="choose-a-guide"><h2>Choose a guide</h2>
+<ul class="doc-list">
+<li><a href="build/">Build and boot <span>Get a local QEMU image running</span></a></li>
+<li><a href="architecture/">Architecture <span>Follow startup and service supervision</span></a></li>
+<li><a href="testing/">Testing <span>Run checks and find their reports</span></a></li>
+<li><a href="contributing/">Contributing <span>Work within the AI contribution model</span></a></li>
+</ul></section>
+<section id="project-scope"><h2>Project scope</h2>
+<p>The human owner defines scope and reviews results. AI agents implement from specifications and write the build scripts, tests and documentation. GCC, GNU binutils, Python and QEMU are development tools. Existing bootloaders are outside the userspace boundary.</p>
+<p>Slopinux’s own code is MIT-licensed. Stage 4 introduces core utilities through slopbox. Stage 5 introduces the interactive shell. Packaging, networking and installation follow in later stages.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/VISION.md">Project vision</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/ROADMAP.md">Upstream roadmap and acceptance criteria</a></p></section>
+
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="./build/"><span>Next</span>Build and boot</a></nav>
+    </main>
+  </div>
+  <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
+</body>
+</html>

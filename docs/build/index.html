@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Build Slopinux on x86_64 Linux and boot its initramfs in QEMU.">
+  <link rel="canonical" href="https://slopinux.github.io/docs/build/">
+  <title>Build and boot · Slopinux Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../../site.js" defer></script>
+</head>
+<body class="docs-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../"><img src="../../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
+      <nav class="docs-header-links" aria-label="Site"><a href="../../">Home</a><a href="../">Docs</a><a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a></nav>
+    </div>
+  </header>
+  <div class="wrap docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation">
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/" aria-current="page">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+    </nav>
+    <aside class="docs-contents">
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#requirements">Requirements</a></li><li><a href="#first-boot">Build and boot</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
+    </aside>
+    <main id="main" class="docs-main" tabindex="-1">
+      <p class="eyebrow">Slopinux Docs</p>
+      <h1>Build and boot</h1>
+      <p class="lede">Build the current system from source and run it inside QEMU. The default guest image starts slopinit as PID 1 and uses a serial console.</p>
+      <section id="requirements"><h2>Requirements</h2>
+<ul><li>An x86_64 Linux host with Git, GCC, GNU binutils, GNU make and Python 3.</li>
+<li><code>qemu-system-x86_64</code> for booting and testing. The analysis tests also use <code>cpio</code>.</li>
+<li>A readable Linux kernel image with initramfs support and a serial console.</li></ul>
+<p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DEPENDENCIES.md">Upstream dependency list and recorded tool versions</a></p></section>
+<section id="first-boot"><h2>Build and boot</h2>
+<p>Run the build commands from the operating system repository root. The default build audits the runtime binaries before you boot the image.</p>
+<div class="terminal snippet">
+  <div class="terminal-bar"><span>Build and boot</span><button type="button" data-copy="build-docs-code" aria-label="Copy build and boot commands" hidden>Copy</button></div>
+  <pre><code id="build-docs-code">git clone https://github.com/Slopinux/slopinux.git
+cd slopinux
+make check-env
+make
+make run</code></pre>
+</div>
+<p>The default kernel image is <code>/boot/vmlinuz-linux-zen</code>. If that path does not exist on your host, pass the path to your kernel image. Use the same override for <code>make run-tests</code> when needed.</p>
+<div class="terminal snippet">
+  <div class="terminal-bar"><span>Kernel override</span><button type="button" data-copy="kernel-docs-code" aria-label="Copy kernel override commands" hidden>Copy</button></div>
+  <pre><code id="kernel-docs-code">make run KERNEL=/path/to/vmlinuz</code></pre>
+</div>
+<p class="callout">Keep slopinit and privileged system components inside the QEMU guest. The current images are for development and testing.</p>
+</section>
+<section id="troubleshooting"><h2>Troubleshooting</h2>
+<dl class="checks">
+<div><dt>A required tool is missing</dt><dd>Run <code>make check-env</code> from the OS repository root to see which tools it cannot find.</dd></div>
+<div><dt>QEMU cannot find the kernel</dt><dd>Check the image path and whether your user can read it. Pass it explicitly with <code>KERNEL=</code>.</dd></div>
+<div><dt>You want a shell prompt</dt><dd>The current image starts slopinit without an interactive shell. Use the QEMU test suites to exercise the service and journal clients.</dd></div>
+</dl>
+<p><a href="https://github.com/Slopinux/slopinux/blob/main/README.md">Upstream build instructions</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/main/Makefile">Build targets and defaults</a></p></section>
+      <p id="copy-status" class="copy-status" role="status"></p>
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../"><span>Previous</span>Introduction</a><a href="../architecture/"><span>Next</span>Architecture</a></nav>
+    </main>
+  </div>
+  <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
+</body>
+</html>

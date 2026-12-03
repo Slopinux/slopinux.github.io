@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#111214">
-  <title>Slopinux — One kernel. Zero hand-written userspace.</title>
+  <title>Slopinux — AI/Linux with zero hand-written userspace.</title>
   <meta name="description" content="Slopinux is an experimental Linux distribution with an entirely AI-written userspace. Explore the source, see what boots, and build it in QEMU.">
   <link rel="canonical" href="https://slopinux.github.io/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Slopinux — One kernel. Zero hand-written userspace.">
+  <meta property="og:title" content="Slopinux — AI/Linux with zero hand-written userspace.">
   <meta property="og:description" content="An experimental Linux distribution with an entirely AI-written userspace. Built by AI. Verified by tests.">
   <meta property="og:url" content="https://slopinux.github.io/">
   <meta property="og:image" content="https://slopinux.github.io/assets/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The green Slopinux terminal drop beside the words One kernel. Zero hand-written userspace.">
+  <meta property="og:image:alt" content="The green Slopinux terminal drop beside the words AI/Linux with zero hand-written userspace.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/brand/slopinux-drop.svg">
   <link rel="stylesheet" href="site.css">
@@ -32,7 +32,7 @@
         <a href="#components">Components</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#getting-started">Getting started</a>
-        <a href="#documentation">Documentation</a>
+        <a href="docs/">Docs</a>
         <a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a>
       </nav>
     </div>
@@ -43,7 +43,7 @@
       <div class="wrap hero-grid">
         <div>
           <p class="eyebrow"><span class="dot"></span> Experimental Linux distribution</p>
-          <h1 id="headline">One kernel.<br><em>Zero hand-written userspace.</em></h1>
+          <h1 id="headline">AI/Linux with <em>zero hand-written userspace.</em></h1>
           <p class="lede">Slopinux is a Linux distribution with an entirely AI-written userspace. AI agents build everything above the kernel from scratch, starting with the C library and PID 1.</p>
           <div class="actions">
             <a class="button primary" href="#getting-started">Build Slopinux</a>
@@ -175,16 +175,12 @@ make run-tests</code></pre>
 
     <section class="section surface" id="documentation">
       <div class="wrap split">
-        <div><p class="eyebrow">Documentation</p><h2>Read the source of truth</h2><p>The OS repository keeps the specifications, test evidence and decision history alongside the code.</p></div>
+        <div><p class="eyebrow">Documentation</p><h2>Explore the docs</h2><p>Build your first image, trace what happens at boot, or learn how to run the project’s quality checks.</p><div class="actions"><a class="button primary" href="docs/">Open the docs</a></div></div>
         <ul class="doc-list">
-          <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/VISION.md">Project vision <span>Goals and rules</span></a></li>
-          <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/ARCHITECTURE.md">Architecture <span>Boot, syscalls and ELF</span></a></li>
-          <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/ROADMAP.md">Roadmap <span>Acceptance criteria</span></a></li>
-          <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/STATUS.md">Current status <span>Evidence and open work</span></a></li>
-          <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md">Testing and quality gates <span>Suites and checks</span></a></li>
-          <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DEPENDENCIES.md">Dependencies <span>Toolchain and runtime</span></a></li>
-          <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md">Technical decisions <span>Design history</span></a></li>
-          <li><a href="https://github.com/Slopinux/slopinux/blob/main/AGENTS.md">AI agent development rules <span>Contribution workflow</span></a></li>
+          <li><a href="docs/build/">Build and boot <span>Toolchain, kernel and QEMU</span></a></li>
+          <li><a href="docs/architecture/">Architecture <span>PID 1, services and the journal</span></a></li>
+          <li><a href="docs/testing/">Testing <span>Host checks and guest suites</span></a></li>
+          <li><a href="docs/contributing/">Contributing <span>Agent workflow and evidence</span></a></li>
         </ul>
       </div>
     </section>

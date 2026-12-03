@@ -12,6 +12,10 @@ Run `python3 -m http.server 8000` from the repository root and visit <http://loc
 
 The initial snapshot was checked against the public default branch and the matching documentation at OS revision `af53d7c84f7baa99bef4592129cb4d9e732c6773`. Updates are reviewed manually so roadmap acceptance criteria and unfinished follow-ups retain their context.
 
+## Documentation
+
+The guides under `docs/` are plain HTML served from their own URLs. Update guide content alongside changes to the corresponding upstream interfaces or commands. If you add or rename a guide, update the topic navigation and adjacent-guide links in the affected pages. Section IDs power the “On this page” links.
+
 ## Files
 
 - `index.html` contains the content and semantic markup, including the project snapshot.

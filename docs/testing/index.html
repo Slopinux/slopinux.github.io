@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Run host checks and QEMU tests and understand what the project audits.">
+  <link rel="canonical" href="https://slopinux.github.io/docs/testing/">
+  <title>Testing · Slopinux Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../../site.js" defer></script>
+</head>
+<body class="docs-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../"><img src="../../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
+      <nav class="docs-header-links" aria-label="Site"><a href="../../">Home</a><a href="../">Docs</a><a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a></nav>
+    </div>
+  </header>
+  <div class="wrap docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation">
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../testing/" aria-current="page">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+    </nav>
+    <aside class="docs-contents">
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#run-the-suites">Run the suites</a></li><li><a href="#dependency-audit">Dependency audit</a></li><li><a href="#memory-and-analysis">Memory and analysis checks</a></li></ol></nav>
+    </aside>
+    <main id="main" class="docs-main" tabindex="-1">
+      <p class="eyebrow">Slopinux Docs</p>
+      <h1>Testing</h1>
+      <p class="lede">Use the host checks for fast feedback and the QEMU suites to exercise actual boot and guest behavior. Run all commands from the operating system repository root.</p>
+      <section id="run-the-suites"><h2>Run the suites</h2><div class="terminal snippet">
+  <div class="terminal-bar"><span>Host and QEMU tests</span><button type="button" data-copy="qa-docs-code" aria-label="Copy host and qemu tests commands" hidden>Copy</button></div>
+  <pre><code id="qa-docs-code">make check
+make run-tests</code></pre>
+</div>
+<p><code>make check</code> covers host tests, static analysis, ELF and initramfs checks, and reproducibility. <code>make run-tests</code> boots the slophello, sloplibc and slopinit test images. Use <code>make run-test-slopinit</code> for the standard service, journal and shutdown integration run.</p>
+<p>QEMU test reports in <code>build/reports/</code> identify the booted kernel. When reporting a result, include the target, kernel and relevant report.</p>
+</section>
+<section id="dependency-audit"><h2>Dependency audit</h2>
+<p>The ELF audit examines the executable and its linker map. It checks for static x86_64 ELF output, rejects dynamic runtime dependencies and checks linked inputs for unexpected host objects or libraries. Audit self-tests include binaries that deliberately violate the runtime boundary.</p>
+<p>Reproducibility checks compare clean builds byte for byte. They cover build artifacts produced by the project.</p>
+</section>
+<section id="memory-and-analysis"><h2>Memory and analysis checks</h2>
+<p>GCC’s analyzer checks C sources. The debug allocator uses guard canaries and poisoning to detect specific heap misuse. The UBSan test build uses trap instrumentation to detect selected undefined behavior without linking a sanitizer runtime.</p>
+<p>Test evidence is scoped to the suites, toolchain and kernel that were exercised. Follow-up coverage and limitations are tracked in status.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md">Upstream test matrix and quality gates</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/STATUS.md">Recorded test results and exclusions</a></p></section>
+      <p id="copy-status" class="copy-status" role="status"></p>
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../architecture/"><span>Previous</span>Architecture</a><a href="../contributing/"><span>Next</span>Contributing</a></nav>
+    </main>
+  </div>
+  <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
+</body>
+</html>
