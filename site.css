@@ -75,7 +75,7 @@ h1 + .lede { margin-top: 1.45rem; }
 .reticle::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
 .reticle::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
 .mascot-stage picture { display: block; width: min(83%, 350px); }
-.mascot-stage img { display: block; width: 100%; height: auto; clip-path: inset(14% 12% 9%); }
+.mascot-stage img { display: block; width: 100%; height: auto; }
 .terminal-spec { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; border-top: 1px solid #42465a; padding: .85rem 1rem; font: .85rem/1.5 var(--mono); }
 .terminal-spec span { color: #acafc3; }
 .terminal-spec strong { color: var(--green); font-weight: normal; }

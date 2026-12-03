@@ -17,7 +17,7 @@ The initial snapshot was checked against the public default branch and the match
 - `index.html` contains the content and semantic markup, including the project snapshot.
 - `site.css` contains layout, visual tokens and responsive styles.
 - `site.js` enhances mobile navigation and copy controls.
-- `assets/brand/` contains the original OS logo files from `assets/logo/`. `assets/social.png` is the static social card composed using the official drop.
+- `assets/brand/` contains the official OS logo files from `assets/logo/`. The standalone SVGs have transparent backgrounds for use on the site. `assets/social.png` is the static social card composed using the official drop.
 
 ## Checks and deployment
 
