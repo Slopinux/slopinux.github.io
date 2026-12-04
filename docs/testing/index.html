@@ -22,7 +22,7 @@
   </header>
   <div class="wrap docs-layout">
     <nav class="docs-sidebar" aria-label="Documentation">
-      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../testing/" aria-current="page">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../testing/" aria-current="page">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
     </nav>
     <aside class="docs-contents">
       <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#run-the-suites">Run the suites</a></li><li><a href="#dependency-audit">Dependency audit</a></li><li><a href="#memory-and-analysis">Memory and analysis checks</a></li></ol></nav>
@@ -36,7 +36,8 @@
   <pre><code id="qa-docs-code">make check
 make run-tests</code></pre>
 </div>
-<p><code>make check</code> covers host tests, static analysis, ELF and initramfs checks, and reproducibility. <code>make run-tests</code> boots the slophello, sloplibc and slopinit test images. Use <code>make run-test-slopinit</code> for the standard service, journal and shutdown integration run.</p>
+<p><code>make check</code> covers host tests, static analysis, ELF and initramfs checks, and reproducibility. At the <time datetime="2026-12-03">December 3, 2026</time> snapshot, the host suites include 202 Slopbox checks and 61 slopsh tests. The shell suite covers parser and expansion errors, malformed pipes and redirections, the PTY prompt and multiline input, descriptor-failure injection, and bounded generated inputs. The Slopbox suite covers success, usage and representative I/O errors for every command, plus the <code>rm</code> path guard and a deterministic <code>ps</code> exit race.</p>
+<p><code>make run-tests</code> boots nine images: slophello, the libc suite and its UBSan trap build, five slopinit images (poweroff, reboot, SIGTERM, SIGINT and no journal daemon), and the interactive slopsh console session. Use <code>make run-test-slopinit</code> for the standard service, journal, utility and shutdown integration run, and <code>make run-test-slopsh</code> to drive the shell prompt over the serial console.</p>
 <p>QEMU test reports in <code>build/reports/</code> identify the booted kernel. When reporting a result, include the target, kernel and relevant report.</p>
 </section>
 <section id="dependency-audit"><h2>Dependency audit</h2>
@@ -48,7 +49,7 @@ make run-tests</code></pre>
 <p>Test evidence is scoped to the suites, toolchain and kernel that were exercised. Follow-up coverage and limitations are tracked in status.</p>
 <p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md">Upstream test matrix and quality gates</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/STATUS.md">Recorded test results and exclusions</a></p></section>
       <p id="copy-status" class="copy-status" role="status"></p>
-      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../architecture/"><span>Previous</span>Architecture</a><a href="../contributing/"><span>Next</span>Contributing</a></nav>
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../slopsh/"><span>Previous</span>slopsh</a><a href="../contributing/"><span>Next</span>Contributing</a></nav>
     </main>
   </div>
   <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>

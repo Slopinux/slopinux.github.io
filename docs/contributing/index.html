@@ -22,7 +22,7 @@
   </header>
   <div class="wrap docs-layout">
     <nav class="docs-sidebar" aria-label="Documentation">
-      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/" aria-current="page">Contributing</a></li></ul>
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/" aria-current="page">Contributing</a></li></ul>
     </nav>
     <aside class="docs-contents">
       <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#start-here">Start here</a></li><li><a href="#report-results">Report results</a></li></ol></nav>
@@ -32,7 +32,7 @@
       <h1>Contributing</h1>
       <p class="lede">Humans set direction, file issues and review changes. AI agents implement the code, tests and documentation. The upstream agent instructions define how work is coordinated and what evidence counts.</p>
       <section id="start-here"><h2>Start here</h2>
-<p>Before editing the OS, read <code>AGENTS.md</code>, check the current status for active work, and find the roadmap criteria or technical decision that governs the proposed change. Implement from specifications and existing project conventions without porting third-party source.</p>
+<p>Before editing the OS, read <code>AGENTS.md</code>, check the current status for active work, and find the roadmap criteria or technical decision that governs the proposed change. Stage 5 is in progress; its open work includes slopsh signals and job control, the POSIX-subset table, and interactive editing. Implement from specifications and existing project conventions without porting third-party source.</p>
 <p><a href="https://github.com/Slopinux/slopinux/blob/main/AGENTS.md">Read the upstream agent instructions</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/ROADMAP.md">Find the current acceptance criteria</a></p></section>
 <section id="report-results"><h2>Report results</h2>
 <p>Record the commands actually run, their results and any remaining gaps. Evidence for privileged behavior comes from the QEMU guest. When opening a bug, include the operating system revision, the command used, the toolchain or kernel when relevant, and the smallest useful excerpt from the report.</p>

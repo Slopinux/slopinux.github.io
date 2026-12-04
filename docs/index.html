@@ -22,7 +22,7 @@
   </header>
   <div class="wrap docs-layout">
     <nav class="docs-sidebar" aria-label="Documentation">
-      <p>Start here</p><ul><li><a href="./" aria-current="page">Introduction</a></li><li><a href="./build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="./architecture/">Architecture</a></li><li><a href="./testing/">Testing</a></li><li><a href="./contributing/">Contributing</a></li></ul>
+      <p>Start here</p><ul><li><a href="./" aria-current="page">Introduction</a></li><li><a href="./build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="./architecture/">Architecture</a></li><li><a href="./slopsh/">slopsh</a></li><li><a href="./testing/">Testing</a></li><li><a href="./contributing/">Contributing</a></li></ul>
     </nav>
     <aside class="docs-contents">
       <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#what-runs">What runs today</a></li><li><a href="#choose-a-guide">Choose a guide</a></li><li><a href="#project-scope">Project scope</a></li></ol></nav>
@@ -32,19 +32,20 @@
       <h1>Introduction</h1>
       <p class="lede">Slopinux is an experimental Linux distribution with an original, AI-written userspace. The project uses the existing Linux kernel and builds its own programs and C library on top of it.</p>
       <section id="what-runs"><h2>What runs today</h2>
-<p>The current x86_64 image boots in QEMU from an initramfs. <code>slopinit</code> runs as PID 1, starts and supervises services, and handles shutdown. <code>slopctl</code> talks to PID 1 and <code>sloplog</code> queries a volatile service journal.</p>
-<p>The <time datetime="2026-12-03">December 3, 2026</time> upstream snapshot records passing tests for the Stage 3 implementation and open review follow-ups. An interactive shell, core utilities and installable images are planned.</p>
+<p>The current x86_64 images boot in QEMU from an initramfs. <code>slopinit</code> runs as PID 1, starts and supervises services, and handles shutdown. <code>slopctl</code> talks to PID 1, <code>sloplog</code> queries a volatile service journal, and <code>slopbox</code> provides 33 core utilities. With <code>make run-slopsh</code>, PID 1 hands the console to <code>slopsh</code> for an interactive prompt.</p>
+<p>The <time datetime="2026-12-03">December 3, 2026</time> upstream snapshot records passing host tests and nine QEMU boots. Stages 1–4 met their acceptance criteria. Stage 5 is in progress: slopsh already runs scripts with pipes, redirections, globbing, command substitution, control flow, functions and here-documents; signals, job control and interactive editing remain. Installable images are a Stage 9 goal.</p>
 <p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/STATUS.md">Upstream status and test evidence</a></p></section>
 <section id="choose-a-guide"><h2>Choose a guide</h2>
 <ul class="doc-list">
 <li><a href="build/">Build and boot <span>Get a local QEMU image running</span></a></li>
-<li><a href="architecture/">Architecture <span>Follow startup and service supervision</span></a></li>
+<li><a href="architecture/">Architecture <span>Follow startup, services and the userspace boundary</span></a></li>
+<li><a href="slopsh/">slopsh <span>Use the shell and check its current limits</span></a></li>
 <li><a href="testing/">Testing <span>Run checks and find their reports</span></a></li>
 <li><a href="contributing/">Contributing <span>Work within the AI contribution model</span></a></li>
 </ul></section>
 <section id="project-scope"><h2>Project scope</h2>
 <p>The human owner defines scope and reviews results. AI agents implement from specifications and write the build scripts, tests and documentation. GCC, GNU binutils, Python and QEMU are development tools. Existing bootloaders are outside the userspace boundary.</p>
-<p>Slopinux’s own code is MIT-licensed. Stage 4 introduces core utilities through slopbox. Stage 5 introduces the interactive shell. Packaging, networking and installation follow in later stages.</p>
+<p>Slopinux’s own code is MIT-licensed. Stage 5 covers slopsh Phases 1, 2 and 5: a complete Unix shell with interactive editing. Typed scripting, structured pipelines and structured Slopbox output moved to Stage 10 on December 3, 2026. Packaging, networking and installation follow in later stages.</p>
 <p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/VISION.md">Project vision</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/ROADMAP.md">Upstream roadmap and acceptance criteria</a></p></section>
 
       <nav class="docs-pagination" aria-label="Adjacent guides"><a href="./build/"><span>Next</span>Build and boot</a></nav>

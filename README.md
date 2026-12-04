@@ -8,13 +8,13 @@ Run `python3 -m http.server 8000` from the repository root and visit <http://loc
 
 ## Updating the snapshot
 
-`index.html` holds the published snapshot. Review upstream `docs/STATUS.md`, `docs/ROADMAP.md`, and the repository’s release page before updating the dated status band, architecture stack, component list, roadmap and any affected FAQ or quick-start copy. Use the date in upstream status and the evidence recorded for each component. For slopctl, check the slopinit system tests because upstream tracks the client under slopinit. A directory can establish a source link. Status requires documented evidence.
+`index.html` holds the published snapshot. Review upstream `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/SLOPSH.md`, and the repository’s release page before updating the dated status band, architecture stack, component list, roadmap and any affected FAQ or quick-start copy. Use the date in upstream status and the evidence recorded for each component. For slopctl, check the slopinit system tests because upstream tracks the client under slopinit. Slopbox and slopsh are tracked as components; review their host suites, QEMU smoke checks and documented subsets before changing their badges or copy. A directory can establish a source link. Status requires documented evidence.
 
-The initial snapshot was checked against the public default branch and the matching documentation at OS revision `af53d7c84f7baa99bef4592129cb4d9e732c6773`. Updates are reviewed manually so roadmap acceptance criteria and unfinished follow-ups retain their context.
+The snapshot was checked against the public default branch and the matching documentation at OS revision `aa77cb0cad501892d5cebce00e98f2149785d75c` (2026-12-03). Updates are reviewed manually so roadmap acceptance criteria and unfinished follow-ups retain their context.
 
 ## Documentation
 
-The guides under `docs/` are plain HTML served from their own URLs. Update guide content alongside changes to the corresponding upstream interfaces or commands. If you add or rename a guide, update the topic navigation and adjacent-guide links in the affected pages. Section IDs power the “On this page” links.
+The guides under `docs/` are plain HTML served from their own URLs. `docs/slopsh/` covers the shell language and current limits. Update guide content alongside changes to the corresponding upstream interfaces or commands. If you add or rename a guide, update the topic navigation and adjacent-guide links in the affected pages. Section IDs power the “On this page” links.
 
 ## Files
 
