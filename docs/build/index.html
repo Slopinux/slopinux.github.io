@@ -25,14 +25,14 @@
       <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/" aria-current="page">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
     </nav>
     <aside class="docs-contents">
-      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#requirements">Requirements</a></li><li><a href="#first-boot">Build and boot</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#requirements">Requirements</a></li><li><a href="#first-boot">Build and boot</a></li><li><a href="#persistent-root">Persistent test root</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
     </aside>
     <main id="main" class="docs-main" tabindex="-1">
       <p class="eyebrow">Slopinux Docs</p>
       <h1>Build and boot</h1>
       <p class="lede">Build the current system from source and run it inside QEMU. The guest starts slopinit as PID 1; the shell image boots straight to an interactive slopsh prompt on the serial console.</p>
       <section id="requirements"><h2>Requirements</h2>
-<ul><li>An x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3 and <code>cpio</code>.</li>
+<ul><li>An x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3, <code>cpio</code>, <code>mke2fs</code>, <code>fakeroot</code> and pinned Rust/Clippy 1.96.0. The build calls rustc directly without Cargo.</li>
 <li><code>qemu-system-x86_64</code> for booting and testing.</li>
 <li>A readable Linux kernel image with initramfs support and a serial console.</li></ul>
 <p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DEPENDENCIES.md">Upstream dependency list and recorded tool versions</a></p></section>
@@ -46,26 +46,26 @@ make check-env
 make
 make run-slopsh</code></pre>
 </div>
-<p>This boots slopinit with the journal and an interactive slopsh prompt. Quit with <code>slopctl poweroff</code> or QEMU’s <code>Ctrl-A X</code>; a shell that exits is restarted. Use <code>make run</code> for the self-test image instead, or <code>make run-tests</code> for every QEMU suite.</p>
+<p>This boots slopinit with the journal and an interactive slopsh prompt. Quit with <code>slopctl poweroff</code> or QEMU’s <code>Ctrl-A X</code>; a shell that exits is restarted. <code>make run</code> is the default shell boot and <code>make run-slopsh</code> is its alias. Use <code>make run-test-slopinit</code> for the service self-test, or <code>make run-tests</code> for every QEMU suite.</p>
 <p>The default kernel image is <code>/boot/vmlinuz-linux-zen</code>. If that path does not exist on your host, pass the path to your kernel image. Use the same override for <code>make run</code> or <code>make run-tests</code> when needed.</p>
 <div class="terminal snippet">
   <div class="terminal-bar"><span>Kernel override</span><button type="button" data-copy="kernel-docs-code" aria-label="Copy kernel override commands" hidden>Copy</button></div>
   <pre><code id="kernel-docs-code">make run-slopsh KERNEL=/path/to/vmlinuz</code></pre>
 </div>
 <div class="terminal snippet">
-  <div class="terminal-bar"><span>Try the shell on the host</span><button type="button" data-copy="slopsh-docs-code" aria-label="Copy slopsh host commands" hidden>Copy</button></div>
-  <pre><code id="slopsh-docs-code">build/bin/slopsh -c 'name=Slopinux; /bin/printf "Hello, %s\n" "$name"'
-make slopsh-test
+  <div class="terminal-bar"><span>Shell host checks</span><button type="button" data-copy="slopsh-docs-code" aria-label="Copy slopsh host commands" hidden>Copy</button></div>
+  <pre><code id="slopsh-docs-code">make slopsh-test
 make slopsh-bench</code></pre>
 </div>
 <p>The last two targets run the slopsh host suite and its optional benchmark. The <a href="../slopsh/">slopsh guide</a> covers the language and current limits.</p>
 <p class="callout">Keep slopinit, the shell and privileged system components inside the QEMU guest. The current images are for development and testing.</p>
 </section>
+<section id="persistent-root"><h2>Persistent test root</h2><p><code>make stage6-root-image</code> builds a reproducible 256 MiB ext4 root on virtio. <code>make run-test-stage6-system KERNEL=/path/to/vmlinuz TIMEOUT=180</code> boots it twice to check console login, users, per-user services and journal persistence. Its fixture passwords and salts are public test data; it is a test system. The default shell initramfs remains ephemeral. There is no downloadable release or installer yet.</p></section>
 <section id="troubleshooting"><h2>Troubleshooting</h2>
 <dl class="checks">
 <div><dt>A required tool is missing</dt><dd>Run <code>make check-env</code> from the OS repository root to see which tools it cannot find.</dd></div>
 <div><dt>QEMU cannot find the kernel</dt><dd>Check the image path and whether your user can read it. Pass it explicitly with <code>KERNEL=</code>.</dd></div>
-<div><dt>You want a shell prompt</dt><dd>Run <code>make run-slopsh</code>. It boots slopinit with an interactive slopsh unit on the serial console. Ctrl-C ends the current shell and its foreground command; slopinit starts a fresh shell after a second. Job control is not implemented yet.</dd></div>
+<div><dt>You want a shell prompt</dt><dd>Run <code>make run-slopsh</code>. It boots slopinit with an interactive slopsh unit on the serial console. Ctrl-C ends the foreground command while preserving the shell; Ctrl-Z stops it. Use <code>jobs</code>, <code>fg</code> and <code>bg</code> to manage jobs.</dd></div>
 </dl>
 <p><a href="https://github.com/Slopinux/slopinux/blob/main/README.md">Upstream build instructions</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/main/Makefile">Build targets and defaults</a></p></section>
       <p id="copy-status" class="copy-status" role="status"></p>

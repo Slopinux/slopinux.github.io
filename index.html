@@ -68,13 +68,14 @@
     <section class="status-band" id="status" aria-labelledby="status-title">
       <div class="wrap status-grid">
         <div>
-          <p class="eyebrow">Current status · <time datetime="2026-12-03">Dec 3, 2026</time></p>
-          <h2 id="status-title">Stage 5 / slopsh</h2>
-          <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/main/docs/STATUS.md">Read upstream status</a>
+          <p class="eyebrow">Current status · <time datetime="2026-12-05">Dec 5, 2026</time></p>
+          <h2 id="status-title">Stage 8 / SPAM</h2>
+          <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/STATUS.md">Read upstream status</a>
+          <p><a class="text-link" href="https://github.com/Slopinux/slopinux/commit/39eaa59e74efa82938890e30aec80311e1cec3bd">Snapshot: 39eaa59</a></p>
         </div>
-        <div class="status-item"><strong>Boots in QEMU</strong><p>Original initramfs, slopinit as PID 1, 33 core utilities and a native slopsh prompt.</p></div>
-        <div class="status-item"><strong>System tests passed</strong><p>Host checks and nine QEMU boots, including a scripted interactive shell session.</p></div>
-        <div class="status-item"><strong>Source-only experiment</strong><p>Stages 1–4 met their criteria; slopsh signals, job control and interactive editing remain. No ISO or downloadable release yet.</p></div>
+        <div class="status-item"><strong>Boots in QEMU</strong><p>slopinit as PID 1, 33 core utilities, an interactive shell and an ext4 root with console login.</p></div>
+        <div class="status-item"><strong>System tests passed</strong><p>Upstream records passing host checks and 17 QEMU suites, including two-boot user and journal persistence.</p></div>
+        <div class="status-item"><strong>Source-only experiment</strong><p>Stages 1–6 are complete. SPAM foundations are tested; the package manager CLI is planned. No ISO or downloadable release yet.</p></div>
       </div>
     </section>
 
@@ -83,8 +84,8 @@
       <div class="prose">
         <p>Most distributions assemble a usable system from existing projects. Slopinux starts with the Linux kernel and reimplements the code that makes it usable: how a program starts, how it writes a file, how the first process brings up services, and how a shell runs a script.</p>
         <p>The human project owner sets the scope, makes technical decisions and reviews the results. AI agents write the implementation, build scripts, tests and documentation from specifications. Progress is recorded against test evidence.</p>
-        <p>Stages 1–4 met their acceptance criteria: the C library, PID 1, the journal and 33 core utilities. Stage 5 is extending slopsh toward a complete Unix shell with interactive editing.</p>
-        <p>The running system has no glibc, musl, BusyBox, toybox, GNU userland, systemd or third-party userspace libraries. Existing compilers, build tools and QEMU are allowed during development. Existing bootloaders sit outside the userspace boundary.</p>
+        <p>Stages 1–6 are complete: the C library, PID 1, core utilities, shell and system management. Stage 8 is building SPAM (Slop PAcker Manager); Stage 7 stabilisation is deferred until afterward.</p>
+        <p>The running system has no glibc, musl, BusyBox, toybox, GNU userland or systemd. Rust components may use the pinned toolchain’s core, alloc and compiler_builtins libraries under the upstream runtime rules. Existing compilers, build tools and QEMU are allowed during development. Existing bootloaders sit outside the userspace boundary.</p>
         <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/main/docs/VISION.md">Read the project vision</a>
       </div>
     </section>
@@ -94,43 +95,47 @@
         <div class="section-head"><p class="eyebrow">Architecture</p><h2>What’s inside</h2><p>Programs link against Slopinux’s own C library. The syscall layer connects that userspace to Linux.</p></div>
         <figure class="stack">
           <figcaption class="stack-label">Original AI-written userspace</figcaption>
-          <div class="stack-row"><span>Programs</span><div class="chips"><b>slopinit</b><b>slopctl</b><b>sloplog</b><b>slopbox</b><b>slopsh</b><b>slophello</b></div></div>
-          <div class="stack-row future"><span>Planned programs</span><div class="chips"><b>sloppkg</b><b>slopcrypto</b><b>slopnet</b></div></div>
+          <div class="stack-row"><span>Programs</span><div class="chips"><b>slopinit</b><b>slopctl</b><b>sloplog</b><b>slopbox</b><b>slopsh</b><b>slopuser</b><b>getty / login</b><b>passwd</b></div></div>
+          <div class="stack-row"><span>Libraries</span><div class="chips"><b>slopcrypto</b><b>SPAM foundations</b></div></div>
+          <div class="stack-row future"><span>Planned programs</span><div class="chips"><b>spam</b><b>slopnet</b></div></div>
           <div class="stack-row"><span>Runtime</span><div class="chips"><b>sloplibc</b></div></div>
           <div class="boundary">Linux syscall interface</div>
           <div class="stack-kernel"><strong>Linux kernel</strong><span>Pre-existing · x86_64</span></div>
         </figure>
         <ul class="component-list">
           <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/sloplibc">sloplibc</a></h3><span class="badge unit">Unit-tested</span></div><p>Startup code, syscall wrappers, allocation, strings, stdio with exact floating-point formatting, time zones and mathematics. Tested on the host and in QEMU.</p></li>
-          <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/slopinit">slopinit</a></h3><span class="badge tested">System-tested</span></div><p>PID 1 mounts filesystems, supervises <code>simple</code> and <code>oneshot</code> services, reaps orphans, handles signals and shutdown, and can hand the console to an interactive unit.</p></li>
+          <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/slopinit">slopinit</a></h3><span class="badge tested">System-tested</span></div><p>PID 1 mounts filesystems, supervises <code>simple</code>, <code>oneshot</code> and <code>notify</code> services, reaps orphans, handles readiness, reload, per-service identities and shutdown, and can hand the console to an interactive unit.</p></li>
           <li><div><h3><a href="https://github.com/Slopinux/slopinux/blob/main/slopinit/slopctl.c">slopctl</a></h3><span class="badge tested">System-tested</span></div><p>Service management and system control through slopinit’s root-only control socket. Tested as part of the slopinit suite.</p></li>
-          <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/sloplog">sloplog</a></h3><span class="badge tested">System-tested</span></div><p>In-memory journal daemon and query client with service filters, tail and follow mode. The journal is volatile until a disk image exists.</p></li>
+          <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/sloplog">sloplog</a></h3><span class="badge tested">System-tested</span></div><p>Journal daemon and query client with service and ident filters, tail and follow mode. Checksummed, rotated records persist on the Stage 6 ext4 root; /dev/log records carry kernel credentials.</p></li>
           <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/slopbox">slopbox</a></h3><span class="badge unit">Integration-tested</span></div><p>33 multi-call core utilities for files, text, processes, disks and the kernel log. Several commands implement documented subsets.</p></li>
-          <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/slopsh">slopsh</a></h3><span class="badge tested">System-tested</span></div><p>Native shell, implemented subset: variables, prompt and scripts, concurrent pipes, ordered redirections, globbing, command substitution, control flow, functions and here-documents. Signals, job control and interactive editing remain. <a class="text-link" href="docs/slopsh/">Read the shell guide</a>.</p></li>
+          <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/slopsh">slopsh</a></h3><span class="badge tested">System-tested</span></div><p>Stage 5 complete: scripts, text pipelines, redirections, control flow, functions, arithmetic, traps and job control. The editor supports history, completion, highlighting and suggestions. Documented POSIX deviations remain. <a class="text-link" href="docs/slopsh/">Read the shell guide</a>.</p></li>
           <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/slophello">slophello</a></h3><span class="badge tested">System-tested</span></div><p>First-boot demonstration now kept as a boot and shutdown regression fixture.</p></li>
-          <li><div><h3>sloppkg</h3><span class="badge">Planned</span></div><p>Package manager for <code>.slpkg</code> archives, dependencies and file ownership.</p></li>
-          <li><div><h3>slopcrypto</h3><span class="badge">Planned</span></div><p>Cryptographic primitives and package signature verification.</p></li>
+          <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/spam">SPAM</a></h3><span class="badge unit">Foundations tested</span></div><p>Rust library for a TOML subset, JSON, semantic versions and constraints. No <code>spam</code> command yet. Package archives, installation, dependencies, repositories and profiles are planned.</p></li>
+          <li><div><h3><a href="https://github.com/Slopinux/slopinux/tree/main/slopcrypto">slopcrypto</a></h3><span class="badge unit">Unit-tested</span></div><p>SHA-256, HMAC, PBKDF2, randomness, SHA-512 and Ed25519 signing and verification. Vector-tested in normal and UBSan builds; independent crypto review remains open.</p></li>
+          <li><div><h3>System accounts and login</h3><span class="badge tested">System-tested</span></div><p>slopuser, getty, login and passwd support users, groups and console authentication. The ext4 root retains users and journal records across boots. passwd still needs a full independent review before a production-ready claim.</p></li>
           <li><div><h3>slopnet</h3><span class="badge">Planned</span></div><p>Network interface, address, route, DNS and diagnostic tools.</p></li>
         </ul>
       </div>
     </section>
 
     <section class="section wrap" id="roadmap">
-      <div class="section-head"><p class="eyebrow">Roadmap</p><h2>From first boot to a distribution</h2><p>Completion follows upstream acceptance criteria and recorded test results. Stage 10 collects the structured shell work moved out of Stage 5.</p></div>
+      <div class="section-head"><p class="eyebrow">Roadmap</p><h2>From first boot to a distribution</h2><p>Completion follows upstream acceptance criteria and recorded test results. Stage 8 is current, ahead of the deferred Stage 7. Stage 11 holds structured shell work.</p></div>
       <ol class="timeline" start="0">
         <li><span class="stage">00</span><div><h3>Project foundation</h3><p>Verify the toolchain and wire in an ELF audit that accepts original static binaries and rejects binaries with host dependencies.</p></div><span class="badge tested">Complete</span></li>
         <li><span class="stage">01</span><div><h3>First boot</h3><p>Boot slophello as <code>/init</code> in QEMU, verify the expected banner and check for clean poweroff.</p></div><span class="badge tested">Complete</span></li>
         <li><span class="stage">02</span><div><h3>sloplibc foundation</h3><p>Implement the agreed C library interfaces with host and guest tests, ELF audits, reproducible builds and memory checks.</p></div><span class="badge tested">Complete</span></li>
-        <li><span class="stage">03</span><div><h3>slopinit</h3><p>PID 1, service supervision, slopctl, the journal and shutdown pass system tests. Readiness notification, reload and a required-unit failure policy remain follow-ups.</p></div><span class="badge tested">Complete</span></li>
+        <li><span class="stage">03</span><div><h3>slopinit</h3><p>PID 1, service supervision, slopctl, the journal and shutdown pass system tests. Readiness notification, reload and required-unit failure handling were added and system-tested in Stage 6.</p></div><span class="badge tested">Complete</span></li>
         <li><span class="stage">04</span><div><h3>slopbox</h3><p>33 utilities for files, text, processes, disks and the kernel log pass their host suite and QEMU smoke tests, including a real tmpfs mount and unmount. Several commands implement documented subsets.</p></div><span class="badge tested">Complete</span></li>
-        <li class="current"><span class="stage">05</span><div><h3>slopsh</h3><p>Phase 1 and most of Phase 2 are merged: scripts, pipes, redirections, globbing, command substitution, control flow, functions and here-documents. Signals, job control and the interactive editing phase remain.</p></div><span class="badge active">Current</span></li>
-        <li><span class="stage">06</span><div><h3>System management</h3><p>Add users, groups, login and configuration, and extend logging and service management.</p></div><span class="badge">Planned</span></li>
-        <li><span class="stage">07</span><div><h3>sloppkg and slopcrypto</h3><p>Define <code>.slpkg</code>, implement package installation and removal, and verify signatures.</p></div><span class="badge">Planned</span></li>
-        <li><span class="stage">08</span><div><h3>Networking</h3><p>Manage interfaces, addresses and routes through netlink, with DNS and diagnostics.</p></div><span class="badge">Planned</span></li>
-        <li><span class="stage">09</span><div><h3>Complete distribution</h3><p>Produce disk images and an ISO, test an installer and document a first stable release.</p></div><span class="badge">Planned</span></li>
-        <li><span class="stage">10</span><div><h3>Structured slopsh</h3><p>Typed scripting, structured pipelines and structured Slopbox output, moved out of Stage 5 on Dec 3, 2026. It may start before Stage 9 if the owner decides.</p></div><span class="badge">Planned</span></li>
+        <li><span class="stage">05</span><div><h3>slopsh</h3><p>Scripts, job control, traps and an editor with history, completion, highlighting and suggestions. Stage 5 acceptance criteria passed on Dec 4; documented POSIX deviations remain.</p></div><span class="badge tested">Complete</span></li>
+        <li><span class="stage">06</span><div><h3>System management</h3><p>Persistent ext4 root, users and groups, console login, per-user services, configuration and a persistent journal. Two-boot integration and UBSan guest suites pass.</p></div><span class="badge tested">Complete</span></li>
+        <li><span class="stage">07</span><div><h3>Stabilisation</h3><p>Resolve known bugs and review findings across existing components. Deferred until after Stage 8; bugs blocking SPAM are fixed during that work.</p></div><span class="badge">Deferred</span></li>
+        <li class="current"><span class="stage">08</span><div><h3>SPAM and slopcrypto</h3><p>Rust build support, SHA-512/Ed25519 and TOML, JSON, version and constraint parsers are tested. Next: the .slpkg archive format, gzip and safe extraction. The CLI, repositories, profiles, transactions, TLS and an original compiler remain planned.</p></div><span class="badge active">Current</span></li>
+        <li><span class="stage">09</span><div><h3>Networking</h3><p>slopnet: interfaces, addresses and routes through netlink, DNS and diagnostics. Networking PR #67 still has requested review changes.</p></div><span class="badge">Planned</span></li>
+        <li><span class="stage">10</span><div><h3>Complete distribution</h3><p>Release disk images and an ISO, test an installer and document a first stable release. The Stage 6 ext4 image remains a test system.</p></div><span class="badge">Planned</span></li>
+        <li><span class="stage">11</span><div><h3>Structured slopsh</h3><p>Typed scripting, structured pipelines and structured Slopbox output, moved out of Stage 5 and renumbered after stabilisation was added. May start before Stage 10 at the owner’s direction.</p></div><span class="badge">Planned</span></li>
       </ol>
-      <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/main/docs/ROADMAP.md">Read the upstream roadmap and acceptance criteria</a>
+      <p>Open review follow-ups include build-test races, journal rate-limit slots, password-buffer cleanup and shell configuration handling. SPAM parser and crypto follow-ups are tracked in issues #79–#82. <a href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/STATUS.md#known-issues">Read known issues</a> and the <a href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/SPAM-HANDOFF.md#5-open-items-to-know-about">SPAM handoff</a>.</p>
+      <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/ROADMAP.md">Read the upstream roadmap and acceptance criteria</a>
     </section>
 
     <section class="section surface" id="verification">
@@ -139,16 +144,16 @@
           <div class="actions"><a class="text-link" href="https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md">Testing and quality gates</a><a class="text-link" href="https://github.com/Slopinux/slopinux/blob/main/docs/ARCHITECTURE.md">Architecture</a></div>
         </div>
         <dl class="checks">
-          <div><dt>Original code from specifications</dt><dd>Freestanding C calls Linux through direct syscall wrappers. Implementations are written from interface specifications without copying or porting existing code.</dd></div>
+          <div><dt>Original code from specifications</dt><dd>Freestanding C calls Linux through direct syscall wrappers; Rust components use the same C library through FFI. Implementations are written from interface specifications without copying or porting existing code.</dd></div>
           <div><dt>Audited static x86_64 ELF binaries</dt><dd>The build checks ELF headers, symbols and linker maps for runtime dependencies, including host libc, startup objects and compiler runtime code.</dd></div>
-          <div><dt>Host and QEMU test suites</dt><dd>Unit tests cover normal and error paths, including the Slopbox command suite and slopsh’s parser, PTY and multiline tests. QEMU suites exercise boot, services, the journal, utilities, a real tmpfs mount and a scripted slopsh console session. GCC’s analyzer checks C sources.</dd></div>
+          <div><dt>Host and QEMU test suites</dt><dd>Unit tests cover normal and error paths, including the Slopbox command suite and slopsh’s parser, PTY and multiline tests. QEMU suites exercise boot, services, the journal, utilities, a real tmpfs mount and a scripted slopsh console session. GCC’s analyzer checks C sources, and Clippy checks Rust crates.</dd></div>
           <div><dt>Reproducibility and memory checks</dt><dd>Clean build outputs are compared byte for byte. The debug allocator checks for writes past allocations, double frees and writes after free. UBSan trap builds detect selected undefined behavior without a sanitizer runtime.</dd></div>
         </dl>
       </div>
     </section>
 
     <section class="section wrap split" id="getting-started">
-      <div><p class="eyebrow">Getting started</p><h2>Build from source</h2><p>Use an x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3, QEMU (<code>qemu-system-x86_64</code>) and <code>cpio</code>. The build checks every runtime binary with the ELF audit before it boots.</p>
+      <div><p class="eyebrow">Getting started</p><h2>Build from source</h2><p>Use an x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3, QEMU (<code>qemu-system-x86_64</code>), <code>cpio</code>, <code>mke2fs</code>, <code>fakeroot</code> and pinned Rust/Clippy 1.96.0. The build checks every runtime binary with the ELF audit before it boots.</p>
       <p>Use a readable Linux kernel image with initramfs and serial console support. The default is <code>/boot/vmlinuz-linux-zen</code>. Use <code>KERNEL=</code> if your image lives elsewhere.</p>
       <p class="callout">Slopinux is experimental. Boot it in QEMU and keep PID 1, the shell and the privileged system tools inside the guest.</p>
       <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/main/docs/DEPENDENCIES.md">Tool versions and dependencies</a></div>
@@ -161,7 +166,7 @@ make check-env
 make
 make run-slopsh</code></pre>
         </div>
-        <p>This boots slopinit with the journal and an interactive slopsh prompt on the serial console. Quit with <code>slopctl poweroff</code> or QEMU’s <code>Ctrl-A X</code>; a shell that exits is restarted. Use <code>make run</code> for the self-test image instead.</p>
+        <p>This boots slopinit with the journal and an interactive slopsh prompt on the serial console. Quit with <code>slopctl poweroff</code> or QEMU’s <code>Ctrl-A X</code>; a shell that exits is restarted. <code>make run</code> is the default shell boot; <code>make run-slopsh</code> is its alias. Use <code>make run-test-slopinit</code> for the service self-test.</p>
         <div class="terminal snippet">
           <div class="terminal-bar"><span>Use a different kernel</span><button type="button" data-copy="kernel-code" aria-label="Copy kernel override command" hidden>Copy</button></div>
           <pre><code id="kernel-code">make run-slopsh KERNEL=/path/to/vmlinuz</code></pre>
@@ -171,7 +176,7 @@ make run-slopsh</code></pre>
           <pre><code id="test-code">make check
 make run-tests</code></pre>
         </div>
-        <p>Pass the same <code>KERNEL=</code> override to <code>make run</code> or <code>make run-tests</code> when needed. The test target boots nine images, including the scripted slopsh console session.</p>
+        <p>Pass the same <code>KERNEL=</code> override to <code>make run</code> or <code>make run-tests</code> when needed. The test target runs 17 QEMU suites, including console login, the shell, Rust and SPAM parser checks, and two-boot ext4 persistence.</p>
         <p id="copy-status" class="copy-status" role="status"></p>
       </div>
     </section>
@@ -202,8 +207,8 @@ make run-tests</code></pre>
           <details><summary>What is Slopinux?</summary><p>An experimental Linux distribution that explores how far AI agents can build an original userspace.</p></details>
           <details><summary>Is it based on another Linux distribution?</summary><p>No. Slopinux builds an original userspace. Its default development kernel comes from Arch’s <code>linux-zen</code> package.</p></details>
           <details><summary>Did AI write the Linux kernel?</summary><p>Slopinux uses the existing Linux kernel. Its AI-written code starts at the userspace boundary.</p></details>
-          <details><summary>Can I install Slopinux on my computer?</summary><p>The current workflow is to build an initramfs from source and boot it in QEMU. Installable images are a Stage 9 goal.</p></details>
-          <details><summary>Does Slopinux have a shell?</summary><p>Yes. slopsh boots with <code>make run-slopsh</code> and runs scripts with variables, pipes, redirections, globbing, command substitution, control flow, functions and here-documents. Signals, job control and interactive line editing are still in development; the <a href="docs/slopsh/">slopsh guide</a> lists the documented limits.</p></details>
+          <details><summary>Can I install Slopinux on my computer?</summary><p>The current workflow is to build an initramfs from source and boot it in QEMU. An installer and release images are a Stage 10 goal; a reproducible ext4 test root already exists.</p></details>
+          <details><summary>Does Slopinux have a shell?</summary><p>Yes. slopsh boots with <code>make run-slopsh</code> and runs scripts with variables, pipes, redirections, globbing, command substitution, control flow, functions and here-documents. Job control, traps, an interactive editor, history and completion are implemented; the <a href="docs/slopsh/">slopsh guide</a> lists the documented limits.</p></details>
           <details><summary>Can it run ordinary Linux applications?</summary><p>General application compatibility hasn’t been established. The current images ship Slopinux’s own statically linked programs, including slopsh and 33 Slopbox utilities, and sloplibc implements a defined subset of C and Linux interfaces.</p></details>
           <details><summary>How is AI-generated code verified?</summary><p>Host tests, QEMU suites, static analysis, dependency audits and reproducibility checks provide evidence for specific claims tracked in the upstream status document.</p></details>
           <details><summary>Can humans contribute?</summary><p>Yes. Humans can direct work, report issues and review changes. AI agents write implementation contributions under the upstream agent rules.</p></details>
