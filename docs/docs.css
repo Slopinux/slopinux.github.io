@@ -37,6 +37,11 @@
 .docs-main section { margin-top: 2.4rem; border-top: 1px solid var(--line); padding-top: 1.4rem; scroll-margin-top: 1rem; }
 .docs-main section > :not(h2) { margin-top: .8rem; }
 .docs-main li + li { margin-top: .35rem; }
+.docs-main table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.docs-main caption { text-align: left; color: var(--text); font-weight: bold; margin-bottom: .6rem; }
+.docs-main th, .docs-main td { padding: .65rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.docs-main th { color: var(--text); }
+.docs-main th:first-child { width: 36%; }
 .docs-main section a:not(.doc-list a) { color: var(--green); }
 .docs-main .callout { margin-top: 1rem; }
 .docs-pagination { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; justify-content: space-between; }

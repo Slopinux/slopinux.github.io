@@ -22,7 +22,7 @@
   </header>
   <div class="wrap docs-layout">
     <nav class="docs-sidebar" aria-label="Documentation">
-      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/" aria-current="page">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/" aria-current="page">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
     </nav>
     <aside class="docs-contents">
       <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#requirements">Requirements</a></li><li><a href="#first-boot">Build and boot</a></li><li><a href="#persistent-root">Persistent test root</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
@@ -34,7 +34,8 @@
       <section id="requirements"><h2>Requirements</h2>
 <ul><li>An x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3, <code>cpio</code>, <code>mke2fs</code>, <code>fakeroot</code> and pinned Rust/Clippy 1.96.0. The build calls rustc directly without Cargo.</li>
 <li><code>qemu-system-x86_64</code> for booting and testing.</li>
-<li>A readable Linux kernel image with initramfs support and a serial console.</li></ul>
+<li>A readable Linux kernel image with initramfs support and a serial console.</li>
+<li>For the network suites, the matching kernel modules under <code>/usr/lib/modules/RELEASE</code>. Python 3.14’s <code>compression.zstd</code> is required for <code>.ko.zst</code> modules.</li></ul>
 <p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DEPENDENCIES.md">Upstream dependency list and recorded tool versions</a></p></section>
 <section id="first-boot"><h2>Build and boot</h2>
 <p>Run the build commands from the operating system repository root. The default build audits the runtime binaries before you boot the image.</p>
@@ -58,6 +59,7 @@ make run-slopsh</code></pre>
 make slopsh-bench</code></pre>
 </div>
 <p>The last two targets run the slopsh host suite and its optional benchmark. The <a href="../slopsh/">slopsh guide</a> covers the language and current limits.</p>
+<p>The default shell image is separate from the network test images. Use <code>make run-test-slopnet</code> or <code>make run-test-slopnet-dhcp</code> to exercise networking with a virtio card; the <a href="../networking/">networking guide</a> covers requirements and guest commands.</p>
 <p class="callout">Keep slopinit, the shell and privileged system components inside the QEMU guest. The current images are for development and testing.</p>
 </section>
 <section id="persistent-root"><h2>Persistent test root</h2><p><code>make stage6-root-image</code> builds a reproducible 256 MiB ext4 root on virtio. <code>make run-test-stage6-system KERNEL=/path/to/vmlinuz TIMEOUT=180</code> boots it twice to check console login, users, per-user services and journal persistence. Its fixture passwords and salts are public test data; it is a test system. The default shell initramfs remains ephemeral. There is no downloadable release or installer yet.</p></section>

@@ -22,7 +22,7 @@
   </header>
   <div class="wrap docs-layout">
     <nav class="docs-sidebar" aria-label="Documentation">
-      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/" aria-current="page">slopsh</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/" aria-current="page">slopsh</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
     </nav>
     <aside class="docs-contents">
       <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#what-runs">What runs today</a></li><li><a href="#language">Language at a glance</a></li><li><a href="#limits">Limits and gaps</a></li><li><a href="#try-it">Try it</a></li><li><a href="#read-more">Read more</a></li></ol></nav>
@@ -35,7 +35,7 @@
       <section id="what-runs"><h2>What runs today</h2>
 <p><code>make run-slopsh</code> boots slopinit with the journal and a <code>console = interactive</code> slopsh unit on the serial console. The prompt is <code>slopsh$ </code> when stdin and stderr are terminals, and a continuation line uses <code>&gt; </code>. Quit with <code>slopctl poweroff</code> or QEMU’s <code>Ctrl-A X</code>; <code>exit</code> and Ctrl-D at an empty prompt end the shell, which slopinit restarts. Ctrl-C ends a foreground command or discards the draft while preserving the shell. Ctrl-Z stops a foreground job.</p>
 <p>Without arguments, slopsh reads stdin. <code>slopsh -c COMMAND</code> runs one command string, and <code>slopsh SCRIPT ARG...</code> runs a script with <code>$0</code> set to the file name. Use <code>--</code> before a script name beginning with <code>-</code>. There are no startup scripts. The editor reads settings from <code>$HOME/.slopsh.conf</code> and can persist history in <code>$HOME/.slopsh_history</code>, subject to ownership and permission checks. An optional <code># slopsh-version: 1</code> marker goes on the first line or immediately after a shebang; an unsupported version is rejected before any command runs.</p>
-<p><a href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/SLOPSH.md">Upstream language reference and implementation reports</a></p></section>
+<p><a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/SLOPSH.md">Upstream language reference and implementation reports</a></p></section>
 
       <section id="language"><h2>Language at a glance</h2>
 <p>slopsh supports quoted and unquoted words, <code>$NAME</code> and <code>${NAME}</code>, <code>$?</code>, <code>$#</code>, <code>$$</code>, <code>$0</code>–<code>$9</code> and <code>${N}</code>, local and exported variables, assignments, <code>export</code>, <code>unset</code>, <code>:</code>, <code>exit</code>, PATH lookup, kernel shebangs and foreground child statuses.</p>
@@ -70,7 +70,7 @@ done</code></pre>
 <p>There is no field splitting or re-parsing: variable and command-substitution results remain data and are not globbed. Positional <code>"$@"</code>/<code>$*</code>, parameter operators such as <code>${NAME:-default}</code>, tilde expansion, signed 64-bit arithmetic <code>$((...))</code>, <code>read</code>, <code>umask</code>, <code>getopts</code> and shell options are implemented. Backquotes, <code>&lt;&gt;</code> redirection and descriptors above 9 remain unsupported. Physical lines are limited to 16 KiB, complete commands to 64 KiB, and expanded commands to 4,096 arguments.</p>
 <p>Here-documents use <code>memfd_create(2)</code>, requiring <code>CONFIG_MEMFD_CREATE</code>. A here-document started inside <code>$(...)</code> must have its body before the closing <code>)</code>. Expansion results match literally in case patterns. Editor completion does not operate inside quotes, expansions or here-documents. A known review follow-up concerns silently ignored dangling configuration symlinks.</p>
 <p>Slopbox commands retain documented subsets: <code>grep</code> matches fixed strings, <code>sort -n</code> reads decimal prefixes without exponents, <code>mount</code>/<code>umount</code> do not read <code>/etc/fstab</code>, and <code>dmesg</code> needs <code>CAP_SYSLOG</code>. Slopsh now provides <code>true</code>, <code>false</code> and <code>test</code>/<code>[</code> builtins. See upstream for the complete deviations and test mapping.</p>
-<p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md#d-022--stage-4-5-commands-use-narrow-documented-subsets">Documented Slopbox subsets (D-022)</a> · <a href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/STATUS.md">Current known issues and next tasks</a></p></section>
+<p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md#d-022--stage-4-5-commands-use-narrow-documented-subsets">Documented Slopbox subsets (D-022)</a> · <a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/STATUS.md">Current known issues and next tasks</a></p></section>
 
       <section id="try-it"><h2>Try it</h2>
 <p>Build once, then boot the shell inside QEMU. Run the designated host suite and optional benchmark from the operating system repository root.</p>
@@ -87,14 +87,14 @@ make slopsh-bench</code></pre>
 
       <section id="read-more"><h2>Read more</h2>
 <ul>
-<li><a href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/SLOPSH.md">SLOPSH.md: language version 1, limits and phase reports</a></li>
-<li><a href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/ROADMAP.md#stage-5--slopsh">ROADMAP Stage 5: work items and acceptance criteria</a></li>
+<li><a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/SLOPSH.md">SLOPSH.md: language version 1, limits and phase reports</a></li>
+<li><a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/ROADMAP.md#stage-5--slopsh">ROADMAP Stage 5: work items and acceptance criteria</a></li>
 <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md#d-026--stage-5-covers-slopsh-phases-1-2-and-5-phases-3-4-and-6-move-to-stage-10">D-026: the Stage 5 scope decision</a></li>
 <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md#d-027--slopsh-command-substitution-globbing-and-multiline-input">D-027: substitution, globbing and multiline input</a></li>
 <li><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md#d-028--slopsh-compound-commands-functions-and-here-documents">D-028: compound commands, functions and here-documents</a></li>
 </ul></section>
 
-      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../architecture/"><span>Previous</span>Architecture</a><a href="../testing/"><span>Next</span>Testing</a></nav>
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../architecture/"><span>Previous</span>Architecture</a><a href="../networking/"><span>Next</span>Networking</a></nav>
     </main>
   </div>
   <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>

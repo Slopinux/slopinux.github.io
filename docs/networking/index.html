@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Use slopnet in QEMU for IPv4/IPv6 configuration, DNS, DHCP and network diagnostics.">
+  <link rel="canonical" href="https://slopinux.github.io/docs/networking/">
+  <title>Networking · Slopinux Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../../site.js" defer></script>
+</head>
+<body class="docs-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../"><img src="../../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
+      <nav class="docs-header-links" aria-label="Site"><a href="../../">Home</a><a href="../">Docs</a><a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a></nav>
+    </div>
+  </header>
+  <div class="wrap docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation">
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../networking/" aria-current="page">Networking</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+    </nav>
+    <aside class="docs-contents">
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#state">Current state</a></li><li><a href="#guest-tests">Boot the network tests</a></li><li><a href="#commands">Commands in the guest</a></li><li><a href="#configuration">Configuration</a></li><li><a href="#shared-api">Shared resolver and TCP API</a></li><li><a href="#limits">Limits and follow-ups</a></li></ol></nav>
+    </aside>
+    <main id="main" class="docs-main" tabindex="-1">
+      <p class="eyebrow">Slopinux Docs</p>
+      <h1>Networking</h1>
+      <p class="lede">slopnet configures IPv4/IPv6 interfaces and routes, resolves names, keeps a DHCPv4 lease and checks connectivity. Use its privileged commands inside the QEMU guest.</p>
+      <section id="state"><h2>Current state</h2>
+<p>Networking PR <a href="https://github.com/Slopinux/slopinux/pull/67">#67</a> merged on <time datetime="2026-12-05">December 5, 2026</time>. slopnet is system-tested; Stage 9 meets its recorded criteria, with the completion declaration left to the owner. Stage 8 SPAM remains current. The <a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/SPAM-HANDOFF.md#2-where-things-stand">updated handoff from PR #89</a> records passing native x86_64 host checks and all 19 QEMU suites at <code>8c02245</code>. STATUS also retains the earlier emulated-run evidence.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/SLOPNET.md">Upstream command reference</a> · <a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/STATUS.md#stage-9-checklist-criteria-in-docsroadmapmd">Stage 9 test evidence</a></p></section>
+      <section id="guest-tests"><h2>Boot the network tests</h2>
+<p>After building from the OS repository root, run the static and DHCP guest suites. Each boots slopinit with a virtio network card on QEMU user networking; local DNS and TCP test servers run on the host. No internet is needed. These are scripted tests, separate from the default <code>make run</code> shell image.</p>
+<div class="terminal snippet"><div class="terminal-bar"><span>Network QEMU suites</span><button type="button" data-copy="network-tests-code" aria-label="Copy network QEMU test commands" hidden>Copy</button></div><pre><code id="network-tests-code">make run-test-slopnet KERNEL=/path/to/vmlinuz
+make run-test-slopnet-dhcp KERNEL=/path/to/vmlinuz</code></pre></div>
+<p>Use a real kernel path. The build copies <code>virtio_net</code>, <code>failover</code> and <code>net_failover</code> from the matching <code>/usr/lib/modules/RELEASE</code> tree. Python 3.14’s <code>compression.zstd</code> is needed for <code>.ko.zst</code> modules; xz and gzip modules use <code>lzma</code> and <code>gzip</code>. Network images are reproducible for a fixed kernel and module set.</p>
+<p>The suites check addresses, routes, ping, DNS over UDP and TCP, and TCP connections. A service running as <code>sloptest</code> (uid 1000) repeats lookups and TCP checks and verifies that adding an address is refused. Reports live in <code>build/reports/</code>. <a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/TESTING.md">Read the test matrix</a>.</p></section>
+      <section id="commands"><h2>Commands in the guest</h2>
+<p>Run these commands in a Slopinux network guest. Inspection, lookup and TCP connections can run as an ordinary user; changing links, addresses or routes needs privilege. Ping uses an unprivileged ping socket when the kernel permits it, otherwise a raw socket needing <code>CAP_NET_RAW</code>.</p>
+<table><caption>slopnet subcommands</caption><thead><tr><th scope="col">Command</th><th scope="col">Purpose</th></tr></thead><tbody>
+<tr><th scope="row"><code>link</code>, <code>addr</code>, <code>route</code></th><td>Show or change interfaces, IPv4/IPv6 addresses and main-table unicast routes.</td></tr>
+<tr><th scope="row"><code>up</code></th><td>Apply per-interface boot configuration; <code>up -n</code> prints the plan.</td></tr>
+<tr><th scope="row"><code>lookup</code></th><td>Read hosts entries, then query DNS A/AAAA records.</td></tr>
+<tr><th scope="row"><code>ping</code>, <code>connect</code>, <code>check</code></th><td>Send echo requests, test a TCP connection, or summarize link, route and nameserver state.</td></tr>
+<tr><th scope="row"><code>dhcp IFACE</code></th><td>Maintain an IPv4 lease until stopped, including renewal, rebinding and expiry.</td></tr>
+</tbody></table>
+<p>Commands return 0 for success, 1 for failure and 2 for usage errors. <code>slopnet --help</code> lists subcommands. <code>connect</code> is a TCP diagnostic, not an HTTP or TLS client.</p></section>
+      <section id="configuration"><h2>Configuration</h2>
+<p>Each interface uses <code>/etc/slop/slopnet/IFACE.conf</code> in the shared <code>key = value</code> format. Static files accept repeated <code>address</code> and <code>nameserver</code> keys plus a gateway per address family. <code>method = dhcp</code> takes no static address or gateway. All files are validated before changes are applied; root-run configuration must be root-owned and not group- or world-writable.</p>
+<p><code>slopnet up</code> and <code>slopnet dhcp</code> replace <code>/etc/resolv.conf</code> with their configured nameservers. The resolver searches <code>/etc/hosts</code> first, then DNS, with UDP retries and TCP fallback for truncated replies. Hosts and resolver files must be regular files, at most 64 KiB, owned by root or the caller and not group- or world-writable.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/SLOPNET.md#files">Configuration keys, examples and file checks</a></p></section>
+      <section id="shared-api"><h2>Shared resolver and TCP API</h2>
+<p><code>slopresolv.h</code> in sloplibc exposes <code>slop_resolve</code>, status texts, resolver configuration and <code>slop_tcp_connect</code>. The API is re-entrant, uses caller-supplied buffers and has an overall lookup/connect time limit. It is tested as an ordinary user and used by slopnet. SPAM’s future HTTP client can use the same code; its Rust FFI declarations and HTTP implementation remain planned.</p>
+<p><code>slop_tcp_connect</code> tries resolved addresses and returns a blocking, close-on-exec socket. Its connect timeout sets no read or write timeout: callers must use socket timeouts or polling for later I/O. Rust callers should allocate the 64 KiB resolver buffer on the heap.</p></section>
+      <section id="limits"><h2>Limits and follow-ups</h2>
+<p>There are no DNS search domains, cache, EDNS or DNSSEC; no DHCPv6, DHCP relays or address-conflict probing; and no Slopinux IPv6 autoconfiguration beyond the kernel’s own. The Stage 9 scope excludes a firewall, TLS and default network-listening services. DHCP renewal, rebinding, NAK and expiry are simulated unit-test cases; the guest suite obtains a lease from QEMU’s built-in DHCP server.</p>
+<p>Review follow-ups <a href="https://github.com/Slopinux/slopinux/issues/84">#84</a>–<a href="https://github.com/Slopinux/slopinux/issues/88">#88</a> remain: effective capabilities in host-test guards, resolver-file ownership, explicit mode and fsync for resolver-file replacement, and API documentation. Run host checks only as a plain account whose <code>CapEff</code> field in <code>/proc/self/status</code> is all zeros; the current tests check root identity but can miss non-root network or module capabilities. See <a href="../testing/#network-test-safety">network test requirements</a>.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/SPAM-HANDOFF.md#5-open-items-to-know-about">Open review items</a> · <a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/ROADMAP.md#stage-9--networking">Stage 9 acceptance criteria</a></p></section>
+      <p id="copy-status" class="copy-status" role="status"></p>
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../slopsh/"><span>Previous</span>slopsh</a><a href="../testing/"><span>Next</span>Testing</a></nav>
+    </main>
+  </div>
+  <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
+</body>
+</html>

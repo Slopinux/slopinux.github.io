@@ -22,10 +22,10 @@
   </header>
   <div class="wrap docs-layout">
     <nav class="docs-sidebar" aria-label="Documentation">
-      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../testing/" aria-current="page">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/" aria-current="page">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
     </nav>
     <aside class="docs-contents">
-      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#run-the-suites">Run the suites</a></li><li><a href="#dependency-audit">Dependency audit</a></li><li><a href="#memory-and-analysis">Memory and analysis checks</a></li></ol></nav>
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#run-the-suites">Run the suites</a></li><li><a href="#network-test-safety">Network test requirements</a></li><li><a href="#dependency-audit">Dependency audit</a></li><li><a href="#memory-and-analysis">Memory and analysis checks</a></li></ol></nav>
     </aside>
     <main id="main" class="docs-main" tabindex="-1">
       <p class="eyebrow">Slopinux Docs</p>
@@ -36,10 +36,11 @@
   <pre><code id="qa-docs-code">make check
 make run-tests</code></pre>
 </div>
-<p><code>make check</code> covers host tests, GCC static analysis, Rust Clippy, ELF and initramfs checks, fuzzing and reproducibility. At the <time datetime="2026-12-05">December 5, 2026</time> snapshot, upstream records 208 Slopbox checks, 160 Slopsh tests per regular/UBSan build, 543 SPAM unit checks and 12,000 inputs per SPAM parser. The shell suite covers syntax, expansion, jobs and the editor. Account, login, journal and crypto suites include error paths and UBSan variants. <a href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/STATUS.md">Read the recorded evidence</a>; these are upstream results.</p>
-<p><code>make run-tests</code> runs 17 QEMU suites: slophello, libc and its UBSan build, five slopinit variants, the interactive shell, console login, the ext4 disk probe, the two-boot Stage 6 root, three UBSan system images, the Rust test program and SPAM unit tests. Use <code>make run-test-slopinit</code> for the standard service integration run, <code>make run-test-slopsh</code> for the shell console, and <code>make run-test-stage6-system</code> for user and journal persistence.</p>
+<p><code>make check</code> covers host tests, GCC static analysis, Rust Clippy, ELF and initramfs checks, fuzzing and reproducibility. The December 5 snapshot adds slopnet command tests, netlink/DHCP unit tests, and sloplibc resolver tests against scripted DNS and TCP servers on loopback. Netlink, DHCP and DNS each have 12,000 generated-input cases with UBSan traps. Existing shell, account, journal, crypto and SPAM suites remain included. <a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/STATUS.md">Read the per-suite evidence</a> and the <a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/SPAM-HANDOFF.md#2-where-things-stand">later native-run summary</a>; these are upstream results.</p>
+<p><code>make run-tests</code> now runs 19 QEMU suites: slophello, libc and its UBSan build, five slopinit variants, the interactive shell, console login, the ext4 disk probe, the two-boot Stage 6 root, three UBSan system images, the Rust test program, SPAM unit tests, and static/DHCP slopnet images. Network tests exercise IPv4/IPv6, routes, ping, DNS over UDP and TCP, and TCP connections as root and uid 1000, plus refusal of an unprivileged address change. The network servers run locally; internet access is unnecessary.</p>
 <p>QEMU test reports in <code>build/reports/</code> identify the booted kernel. When reporting a result, include the target, kernel and relevant report.</p>
 </section>
+<section id="network-test-safety"><h2>Network test requirements</h2><p>Run host checks as an ordinary account with no effective capabilities. <a href="https://github.com/Slopinux/slopinux/issues/84">Open issue #84</a> records that the slopnet and Slopbox host tests guard against root but not <code>CAP_NET_ADMIN</code> or <code>CAP_SYS_MODULE</code>; a non-root container with those capabilities could change its host network or load modules. Check that the <code>CapEff</code> field in <code>/proc/self/status</code> is all zeros before running these suites. Keep privileged commands in QEMU.</p><p>Network QEMU images require modules matching <code>KERNEL</code>; see the <a href="../networking/">networking guide</a>. STATUS retains historical emulated-run limitations, while the later merged handoff records a native x86_64 pass of <code>make check</code> and all 19 QEMU suites at <code>8c02245</code>.</p></section>
 <section id="dependency-audit"><h2>Dependency audit</h2>
 <p>The ELF audit examines the executable and its linker map. It checks for static x86_64 ELF output, rejects dynamic runtime dependencies and checks linked inputs for unexpected host objects or libraries. Audit self-tests include binaries that deliberately violate the runtime boundary, with Rust-specific rules restricting runtime libraries and compiler helpers.</p>
 <p>Reproducibility checks compare clean builds byte for byte. They cover build artifacts produced by the project.</p>
@@ -47,9 +48,9 @@ make run-tests</code></pre>
 <section id="memory-and-analysis"><h2>Memory and analysis checks</h2>
 <p>GCC’s analyzer checks C sources; Clippy checks every no_std Rust crate. The debug allocator uses guard canaries and poisoning to detect specific heap misuse. The UBSan test build uses trap instrumentation to detect selected undefined behavior without linking a sanitizer runtime.</p>
 <p>Test evidence is scoped to the suites, toolchain and kernel that were exercised. Follow-up coverage and limitations are tracked in status.</p>
-<p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md">Upstream test matrix and quality gates</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/39eaa59e74efa82938890e30aec80311e1cec3bd/docs/STATUS.md">Recorded test results and exclusions</a></p></section>
+<p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md">Upstream test matrix and quality gates</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/fc9f93ca72cc28c4d7025cde30a6a28edfa825fc/docs/STATUS.md">Recorded test results and exclusions</a></p></section>
       <p id="copy-status" class="copy-status" role="status"></p>
-      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../slopsh/"><span>Previous</span>slopsh</a><a href="../contributing/"><span>Next</span>Contributing</a></nav>
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../networking/"><span>Previous</span>Networking</a><a href="../contributing/"><span>Next</span>Contributing</a></nav>
     </main>
   </div>
   <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
