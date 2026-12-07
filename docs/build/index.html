@@ -32,10 +32,10 @@
       <h1>Build and boot</h1>
       <p class="lede">Build the current system from source and run it inside QEMU. The guest starts slopinit as PID 1; the shell image boots straight to an interactive slopsh prompt on the serial console.</p>
       <section id="requirements"><h2>Requirements</h2>
-<ul><li>An x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3, <code>cpio</code>, <code>mke2fs</code>, <code>fakeroot</code> and pinned Rust/Clippy 1.96.0. The build calls rustc directly without Cargo.</li>
+<ul><li>An x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3, <code>cpio</code>, <code>mke2fs</code>, <code>fakeroot</code> and stable Rust 1.96.0 or newer with matching Clippy. The build calls rustc directly without Cargo.</li>
 <li><code>qemu-system-x86_64</code> for booting and testing.</li>
 <li>A readable Linux kernel image with initramfs support and a serial console.</li>
-<li>For the network suites, the matching kernel modules under <code>/usr/lib/modules/RELEASE</code>. Python 3.14’s <code>compression.zstd</code> is required for <code>.ko.zst</code> modules.</li></ul>
+<li>For the default development boot and network suites, the matching kernel modules under <code>/usr/lib/modules/RELEASE</code>. Python 3.14’s <code>compression.zstd</code> is required for <code>.ko.zst</code> modules.</li></ul>
 <p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DEPENDENCIES.md">Upstream dependency list and recorded tool versions</a></p></section>
 <section id="first-boot"><h2>Build and boot</h2>
 <p>Run the build commands from the operating system repository root. The default build audits the runtime binaries before you boot the image.</p>
@@ -47,7 +47,7 @@ make check-env
 make
 make run-slopsh</code></pre>
 </div>
-<p>This boots slopinit with the journal and an interactive slopsh prompt. Quit with <code>slopctl poweroff</code> or QEMU’s <code>Ctrl-A X</code>; a shell that exits is restarted. <code>make run</code> is the default shell boot and <code>make run-slopsh</code> is its alias. Use <code>make run-test-slopinit</code> for the service self-test, or <code>make run-tests</code> for every QEMU suite.</p>
+<p>This boots slopinit with the journal, networking and DNS over QEMU NAT, and an interactive root slopsh prompt without login. Quit with <code>slopctl poweroff</code> or QEMU’s <code>Ctrl-A X</code>; a shell that exits is restarted. <code>make run</code> is the default shell boot and <code>make run-slopsh</code> is its alias. Use <code>make run-test-slopinit</code> for the service self-test, or <code>make run-tests</code> for every QEMU suite.</p>
 <p>The default kernel image is <code>/boot/vmlinuz-linux-zen</code>. If that path does not exist on your host, pass the path to your kernel image. Use the same override for <code>make run</code> or <code>make run-tests</code> when needed.</p>
 <div class="terminal snippet">
   <div class="terminal-bar"><span>Kernel override</span><button type="button" data-copy="kernel-docs-code" aria-label="Copy kernel override commands" hidden>Copy</button></div>
@@ -59,10 +59,10 @@ make run-slopsh</code></pre>
 make slopsh-bench</code></pre>
 </div>
 <p>The last two targets run the slopsh host suite and its optional benchmark. The <a href="../slopsh/">slopsh guide</a> covers the language and current limits.</p>
-<p>The default shell image is separate from the network test images. Use <code>make run-test-slopnet</code> or <code>make run-test-slopnet-dhcp</code> to exercise networking with a virtio card; the <a href="../networking/">networking guide</a> covers requirements and guest commands.</p>
+<p>The default <code>make run</code> / <code>make run-slopsh</code> development image includes slopnet, a virtio card, static IPv4, a default route and DNS through QEMU NAT. It requires the selected kernel’s matching drivers. The plain <code>slopsh-initramfs.cpio</code> stays kernel-independent for image checks and reproducibility. Use <code>make run-test-slopnet</code> and <code>make run-test-slopnet-dhcp</code> for scripted network tests; the <a href="../networking/">networking guide</a> covers requirements and guest commands.</p>
 <p class="callout">Keep slopinit, the shell and privileged system components inside the QEMU guest. The current images are for development and testing.</p>
 </section>
-<section id="persistent-root"><h2>Persistent test root</h2><p><code>make stage6-root-image</code> builds a reproducible 256 MiB ext4 root on virtio. <code>make run-test-stage6-system KERNEL=/path/to/vmlinuz TIMEOUT=180</code> boots it twice to check console login, users, per-user services and journal persistence. Its fixture passwords and salts are public test data; it is a test system. The default shell initramfs remains ephemeral. There is no downloadable release or installer yet.</p></section>
+<section id="persistent-root"><h2>Persistent test root</h2><p><code>make stage6-root-image</code> builds a reproducible 256 MiB ext4 root on virtio. <code>make run-test-stage6-system KERNEL=/path/to/vmlinuz TIMEOUT=180</code> boots it twice to check console login, users, per-user services and journal persistence. Additional <code>make run-test-stage6-crash</code> and <code>make run-test-userdb-recovery</code> suites check unclean shutdown and damaged or unsafe account files. Recovery relies on ext4 journal replay; Slopinux has no fsck. Its fixture passwords and salts are public test data; it is a test system. The default shell initramfs remains ephemeral. There is no downloadable release or installer yet.</p></section>
 <section id="troubleshooting"><h2>Troubleshooting</h2>
 <dl class="checks">
 <div><dt>A required tool is missing</dt><dd>Run <code>make check-env</code> from the OS repository root to see which tools it cannot find.</dd></div>
