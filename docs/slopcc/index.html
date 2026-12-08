@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="slopcc is Slopinux's original C compiler: current branch state, the 14a–14n plan, commands and limits.">
+  <link rel="canonical" href="https://slopinux.github.io/docs/slopcc/">
+  <title>slopcc · Slopinux Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../../site.js" defer></script>
+</head>
+<body class="docs-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../"><img src="../../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
+      <nav class="docs-header-links" aria-label="Site"><a href="../../">Home</a><a href="../">Docs</a><a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a></nav>
+    </div>
+  </header>
+  <div class="wrap docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation">
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../slopcc/" aria-current="page">slopcc</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+    </nav>
+    <aside class="docs-contents">
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#state">Current state</a></li><li><a href="#why">Why an original compiler</a></li><li><a href="#plan">Plan and sub-items</a></li><li><a href="#commands">Commands</a></li><li><a href="#limits">Limits and next step</a></li></ol></nav>
+    </aside>
+    <main id="main" class="docs-main" tabindex="-1">
+      <p class="eyebrow">Slopinux Docs</p>
+      <h1>slopcc</h1>
+      <p class="lede"><code>slopcc</code> is Slopinux’s original C compiler, written from the C17 standard, the x86-64 System V ABI and the ELF specification. It exists so packages can be built from source on Slopinux itself.</p>
+
+      <section id="state"><h2>Current state</h2>
+<p>Three sub-items are implemented on stacked branches at the <time datetime="2026-12-08">December 8, 2026</time> snapshot:</p>
+<ul>
+<li><strong>14a</strong> — lexer and preprocessor (<code>slopcc -E</code>) on <code>stage8-14a-slopcc-preprocessor</code> (<a href="https://github.com/Slopinux/slopinux/pull/108">PR #108</a>).</li>
+<li><strong>14b</strong> — parser and syntax tree (<code>slopcc --dump-tree</code>) on <code>stage8-14b-slopcc-parser</code> (<a href="https://github.com/Slopinux/slopinux/pull/112">PR #112</a>).</li>
+<li><strong>14c</strong> — semantic analysis, types and layout (<code>slopcc -fsyntax-only</code>, <code>slopcc --dump-types</code>) on <code>stage8-14c-slopcc-sema</code> (<a href="https://github.com/Slopinux/slopinux/pull/122">PR #122</a>).</li>
+</ul>
+<p>The branches pass their host suites: C17 preprocessing cases and GCC token-differential runs, parser tree and malformed-input cases, and semantic-analysis constraint, layout and GCC-comparison cases, each with generated-input fuzzing. <strong>Nothing compiles yet:</strong> without one of those modes <code>slopcc</code> refuses with exit status 2. Work is paused after 14c at the owner’s request; 14d (code generation) is next when it resumes.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/stage8-14c-slopcc-sema/docs/SLOPCC.md">Upstream compiler design and handoff (branch)</a> · <a href="https://github.com/Slopinux/slopinux/blob/main/docs/ROADMAP.md#stage-8--spam-slop-packer-manager-and-slopcrypto">Stage 8 criteria</a></p></section>
+
+<section id="why"><h2>Why an original compiler</h2>
+<p>SPAM work item #14 says packages should eventually build from source on Slopinux without relying on a host compiler. The compiler is therefore part of the userspace boundary: it is original C code, not a port of GCC, Clang, TCC or another compiler, and it must build every Slopinux C component and then itself.</p>
+<p>The owner fixed the scope on 2026-12-06 and 2026-12-07: a C17 subset large enough for Slopinux’s own sources, all C components in scope, the GCC constructs those sources already use (<code>__attribute__</code>, <code>__builtin_*</code>, <code>__int128</code>, a limited <code>__asm__</code>), original <code>slopas</code>/<code>slopld</code>/<code>sloparc</code> tools, basic optimisation with a measured gain, and self-hosting. It is delivered as a SPAM package, not part of the base image.</p></section>
+
+<section id="plan"><h2>Plan and sub-items</h2>
+<p>One pull request per sub-item, each with its own acceptance test. The current plan:</p>
+<table><caption>slopcc sub-items</caption><thead><tr><th scope="col">Item</th><th scope="col">Work</th><th scope="col">State</th></tr></thead><tbody>
+<tr><th scope="row">14a</th><td>Lexer and preprocessor (<code>-E</code>), C17 phases 1–4</td><td>Branch</td></tr>
+<tr><th scope="row">14b</th><td>Parser, declarations/statements/expressions, syntax tree</td><td>Branch</td></tr>
+<tr><th scope="row">14c</th><td>Semantic analysis, types, conversions, constant expressions, SysV layout</td><td>Branch</td></tr>
+<tr><th scope="row">14d</th><td>Integer and pointer code generation, SysV scalar calling convention</td><td>Next</td></tr>
+<tr><th scope="row">14e</th><td><code>float</code>, <code>double</code>, <code>long double</code> and conversions</td><td>Planned</td></tr>
+<tr><th scope="row">14f</th><td>Variadic functions, aggregates by value, the rest of the ABI and builtins</td><td>Planned</td></tr>
+<tr><th scope="row">14g</th><td>Assembler <code>slopas</code> for emitted code and sloplibc’s <code>.S</code> files</td><td>Planned</td></tr>
+<tr><th scope="row">14h</th><td>Static linker <code>slopld</code> and archiver <code>sloparc</code></td><td>Planned</td></tr>
+<tr><th scope="row">14i</th><td>Build <code>libsloplibc.a</code> and <code>start.o</code> with the slop tools</td><td>Planned</td></tr>
+<tr><th scope="row">14j</th><td>Build every other C component and its suites with slopcc</td><td>Planned</td></tr>
+<tr><th scope="row">14k</th><td>Trap-on-undefined-behaviour instrumentation</td><td>Planned</td></tr>
+<tr><th scope="row">14l</th><td>Basic optimisation with the owner’s measured-gain threshold</td><td>Planned</td></tr>
+<tr><th scope="row">14m</th><td>Self-hosting: stage 2 and stage 3 byte-identical</td><td>Planned</td></tr>
+<tr><th scope="row">14n</th><td>SPAM package and a recipe that builds a C program in QEMU</td><td>Planned</td></tr>
+</tbody></table>
+<p>The optimiser works on a small three-address IR. The back end writes AT&amp;T assembly text so 14d–14f can be tested with GNU <code>as</code> before <code>slopas</code> exists.</p></section>
+
+<section id="commands"><h2>Commands</h2>
+<p>Today the branch build exposes only the three implemented modes:</p>
+<div class="terminal snippet"><div class="terminal-bar"><span>Current slopcc modes (branch build)</span></div><pre><code>slopcc -E file.c
+slopcc --dump-tree file.c
+slopcc -fsyntax-only file.c
+slopcc --dump-types file.c</code></pre></div>
+<p>The planned driver adds the usual <code>-S</code>, <code>-c</code>, <code>-o</code> and link forms, invoking <code>slopas</code> and <code>slopld</code>. The archiver is a separate <code>sloparc</code> command. None of these build a runnable program yet.</p></section>
+
+<section id="limits"><h2>Limits and next step</h2>
+<ul>
+<li>No code generation, assembler, linker, optimiser or self-hosting yet; the compiler cannot build a program.</li>
+<li>C17 is the reference. Slopinux does not use variable-length arrays, <code>_Atomic</code>, threads or complex types; the corresponding feature macros are defined from 14c/14e.</li>
+<li>No default include directories: build recipes pass include paths explicitly. <code>__DATE__</code> and <code>__TIME__</code> stay fixed for reproducible builds.</li>
+<li>GCC extensions are limited to the constructs the existing sources use; non-standard laxness is an error.</li>
+<li>The work is paused after 14c; 14d is the next sub-item. The compiler is not part of any public-main build yet.</li>
+</ul>
+<p><a href="https://github.com/Slopinux/slopinux/blob/stage8-14c-slopcc-sema/docs/SLOPCC.md">Read the full design, owner decisions and handoff</a></p></section>
+
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../slopsh/"><span>Previous</span>slopsh</a><a href="../networking/"><span>Next</span>Networking</a></nav>
+    </main>
+  </div>
+  <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
+</body>
+</html>
