@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="slopgfx is Slopinux’s framebuffer graphics tool and experimental desktop: current state, commands, limits and tests.">
+  <link rel="canonical" href="https://slopinux.github.io/docs/slopgfx/">
+  <title>slopgfx · Slopinux Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../../site.js" defer></script>
+</head>
+<body class="docs-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../"><img src="../../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
+      <nav class="docs-header-links" aria-label="Site"><a href="../../">Home</a><a href="../">Docs</a><a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a></nav>
+    </div>
+  </header>
+  <div class="wrap docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation">
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../slopcc/">slopcc</a></li><li><a href="../slopgfx/" aria-current="page">slopgfx</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+    </nav>
+    <aside class="docs-contents">
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#state">Current state</a></li><li><a href="#image">Graphics image and commands</a></li><li><a href="#desktop">Desktop and terminal</a></li><li><a href="#scripting">Scripted controls</a></li><li><a href="#presentation">KMS and benchmark</a></li><li><a href="#compatibility">Compatibility labs</a></li><li><a href="#limits">Limits and tests</a></li></ol></nav>
+    </aside>
+    <main id="main" class="docs-main" tabindex="-1">
+      <p class="eyebrow">Slopinux Docs</p>
+      <h1>slopgfx</h1>
+      <p class="lede"><code>slopgfx</code> is the display workstream’s framebuffer tooling and experimental desktop. It writes pixels through the kernel’s fbdev and DRM interfaces without linking a graphics library.</p>
+
+      <section id="state"><h2>Current state</h2>
+<p>At the <time datetime="2026-12-19">December 19, 2026</time> <a href="https://github.com/Slopinux/slopinux/commit/4e47f405912b33399cc84a145b4e166ad4217707">4e47f405 snapshot</a>, the owner-requested display workstream has merged through prototype gates G0–G8 on public <code>main</code> (D-123–D-186). <code>slopgfx</code> is recorded as integration-tested in upstream status.</p>
+<p>Only the dedicated <code>gfx-initramfs</code> loads QEMU’s <code>bochs-drm</code>, input modules and devpts and includes <code>slopgfx</code>. Default Slopinux images do not load graphics modules or include it. This is an experimental, single-display desktop, not a replacement for the text console.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/docs/slopgfx/README.md">Upstream slopgfx reference</a> · <a href="https://github.com/Slopinux/slopinux/actions/runs/50450793246">Exact-revision CI run</a></p></section>
+
+      <section id="image"><h2>Graphics image and commands</h2>
+<div class="terminal snippet">
+  <div class="terminal-bar"><span>Build and run the graphics image</span><button type="button" data-copy="gfx-image-code" aria-label="Copy graphics image commands" hidden>Copy</button></div>
+  <pre><code id="gfx-image-code">make run-gfx QEMU_DISPLAY=gtk
+make run-test-gfx</code></pre>
+</div>
+<p><code>make run-gfx QEMU_DISPLAY=gtk</code> boots the graphics initramfs and leaves a serial root shell; type a <code>slopgfx</code> command there. <code>make run-test-gfx</code> runs the headless QEMU checks with QMP, screenshots, input and a clean poweroff. Press <code>Esc</code> to leave a desktop session or <code>F2</code> to restore <code>tty1</code> and switch to <code>tty2</code>.</p>
+<table><caption>slopgfx commands</caption><thead><tr><th scope="col">Command</th><th scope="col">Purpose</th></tr></thead><tbody>
+<tr><th scope="row"><code>info</code>, <code>mode</code></th><td>Report the framebuffer mode and whether the active VT is in text or graphics mode.</td></tr>
+<tr><th scope="row"><code>clear RRGGBB</code></th><td>Fill the screen with a packed 24-bit colour; <code>--hold SECONDS</code> keeps graphics mode for up to 3600 s.</td></tr>
+<tr><th scope="row"><code>image FILE.ppm</code></th><td>Decode a bounded binary P6 PPM, centre and clip it, and hold it on screen.</td></tr>
+<tr><th scope="row"><code>text [--] TEXT</code></th><td>Draw centred printable ASCII with an original 5x7 font; <code>--color</code>, <code>--scale 1..16</code> and literal newlines are supported.</td></tr>
+<tr><th scope="row"><code>demo</code></th><td>Draw eight vertical colour bars and a diagonal line.</td></tr>
+<tr><th scope="row"><code>desktop</code></th><td>Run the supervised compositor with one or two selected apps: <code>counter</code>, <code>palette</code>, <code>bars</code> or <code>terminal</code>.</td></tr>
+<tr><th scope="row"><code>bench</code></th><td>Run the 10-second synthetic drag benchmark; add <code>--kms</code> for page-flip presentation.</td></tr>
+</tbody></table>
+<p>The framebuffer path expects 32 bpp XRGB8888 from the driver and refuses unsupported formats. P6 PPM input is bounded to 16,777,216 pixels / 64 MiB. The original bitmap font covers 95 printable ASCII glyphs in 6×8 cells; it has no Unicode, kerning, wrapping or anti-aliasing.</p></section>
+
+      <section id="desktop"><h2>Desktop and terminal</h2>
+<p>At the serial prompt, <code>slopgfx desktop</code> starts two independent Counter windows; <code>slopgfx desktop counter palette</code> starts the colour picker in front, and <code>slopgfx desktop bars</code> opens the demo in a resizable window. Unknown names or extra arguments exit 2 before taking the VT. <code>slopgfx desktop</code> requires root, a free active <code>tty1</code> in text mode, a matching evdev keyboard and mouse, and XRGB8888 fb0 from 640×480 to 4096×2160.</p>
+<ul>
+<li><strong>Window controls:</strong> drag the title bar to move; drag the lower-right corner to resize; use left Alt-F10 to maximise or restore. Left Alt-Tab changes focus; <code>X</code> or left Alt-F4 closes the focused window with a bounded deadline. Esc exits the desktop and F2 restores tty1.</li>
+<li><strong>Clients:</strong> each client runs as a private child with no device or serial descriptors and two sealed shared drawing-buffer slots. Counter and Palette respond to clicks and Enter; Counter has Increment, Pause/Resume and language controls; Palette cycles six colours.</li>
+<li><strong>Terminal:</strong> <code>slopgfx desktop terminal</code> runs Slopsh in a centred PTY window as uid 65534 with <code>PATH=/bin</code>, <code>HOME=/</code> and <code>TERM=slopterm</code>. A second <code>terminal</code> opens an independent session. It supports printable ASCII, wrapping, tabs, erase, cursor movement, 16 colours, local scrollback of 256 lines and resize; existing lines do not reflow and there is no Unicode, clipboard or mouse reporting.</li>
+</ul></section>
+
+      <section id="scripting"><h2>Scripted controls</h2>
+<p>Only the explicitly selected window can receive a scoped automation grant. Run a trusted Slopsh command with <code>--control N SCRIPT</code> or <code>--observe N SCRIPT</code>; the grant expires after 30 seconds, on target exit or teardown, and <code>F8</code> revokes it. The amber panel shows the selected window and whether it is Read or Act.</p>
+<div class="terminal snippet">
+  <div class="terminal-bar"><span>Example: increment the rear counter from Slopsh</span><button type="button" data-copy="gfx-script-code" aria-label="Copy slopgfx control example" hidden>Copy</button></div>
+  <pre><code id="gfx-script-code">slopgfx desktop --control 1 'slopui press counter/main/increment'
+slopgfx desktop --observe 2 'slopui inspect'</code></pre>
+</div>
+<p><code>slopui</code> offers <code>inspect</code>, <code>wait</code> and <code>press</code> against stable control IDs such as <code>counter/main/increment</code> and <code>counter/main/value</code>. Waits use subscribe-and-wait rather than polling. Presses can carry <code>--generation N</code>; timeouts default to 2000 ms and accept 1–10000 ms as the last option. Exit 0 means success; 1 means denied, disabled, stale, timeout or unknown outcome; 2 means invalid syntax or selector. Even an explicitly selected script is trusted code running as the unprivileged display user.</p></section>
+
+      <section id="presentation"><h2>KMS and benchmark</h2>
+<p><code>slopgfx desktop --kms</code> opens <code>/dev/dri/card0</code>, requires one active CRTC matching the fbdev mode, creates two scanout buffers and requests event-driven page flips. A setup or first-submit failure falls back explicitly to unsynchronised fbdev; a lost flip event during operation ends the session rather than guessing which buffer is free. Esc restores the original framebuffer and text console.</p>
+<p><code>slopgfx bench</code> drives 600 synthetic mouse reports at 60 Hz for ten seconds over eight retained images and reports copied pixels, renderer CPU time, composition latency and synthetic input-to-copy latency. <code>--kms</code> adds input-to-event timing and uses flip completions instead of copy completion. The recorded 2026-12-17 KVM measurements on QEMU bochs-drm at 1280×800 had no late frames and a p95 input-to-event time under two 60 Hz refresh periods; timings vary by host and are not a CI pass gate.</p>
+<p>Limits remain: one active CRTC matching fbdev, no double buffering or vsync on the default fbdev path, no image scaling, alpha, BMP or PNG, and no GPU rendering. SIGINT/SIGTERM restore text mode, but a SIGKILLed supervisor can leave the VT in graphics mode.</p></section>
+
+      <section id="compatibility"><h2>Compatibility labs</h2>
+<p>These are separate Linux-host experiments, not guest services or a general Linux application layer:</p>
+<ul>
+<li><code>make slopgfx-test-run</code> exercises the private client protocol and compositor inside the host test suite.</li>
+<li><code>make gfx-wayland-test</code> runs a separate Linux Wayland client (host <code>libwayland-client</code>, <code>wayland-scanner</code> and stable <code>xdg-shell.xml</code>) against a narrow generated protocol subset: one surface, a reusable 4 MiB memfd pool, full damage, one callback and pointer input.</li>
+<li><code>make gfx-x11-test</code> runs a separate Linux XCB client against a narrow request subset with one window, GC, 32-bit ZPixmap PutImage, Expose and WM_DELETE_WINDOW. Each peer has its own ID space; the normal suite kills a bridge and confirms a new one works on the same native desktop.</li>
+<li>The local companion prototype sends a first full frame, then only bounded damaged rectangles and a local click over a private stream. A third identical client commit receives no extra rectangle or click. There is no guest Wayland/X11 socket, remote transport, toolkit support or shared-memory handle export.</li>
+</ul>
+<p>These host labs need optional host libraries and are not part of the buildless website or default QEMU boot. See the <a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/docs/slopgfx/README.md#linux-compatibility-lab">upstream compatibility section</a> for the exact accepted requests and limits.</p></section>
+
+      <section id="limits"><h2>Limits and tests</h2>
+<p><code>make slopgfx-test-run</code> (in <code>make check</code>, normal and UBSan builds) covers colour packing, fills, rectangles, lines, PPM decoding, blitting, the font table, text metrics and rendering, the hold clock, terminal and Bars behaviour, alternating scanouts, script grants, deterministic display lifetimes, resize tokens, damage and window restore. <code>make run-test-gfx</code> (in <code>make run-tests</code>) boots the graphics image and uses QMP screenshots and input to check rendering, VGA/VT restoration, desktop interaction, resizing and maximise, close and timeout recovery, Ctrl-Z, Counter controls, Slopsh automation and revocation, Bars, the PTY terminal, both benchmarks and KMS fallback and teardown.</p>
+<p>Upstream records these remaining limits: single active CRTC matching fbdev, XRGB8888 only, ASCII text only, trusted scripts, root-only <code>/dev/fb0</code>, kill-restoration caveat and no public application protocol. <a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/docs/STATUS.md">Upstream status</a> · <a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/docs/ROADMAP.md">Display workstream gates</a></p></section>
+
+      <p id="copy-status" class="copy-status" role="status"></p>
+      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../slopcc/"><span>Previous</span>slopcc</a><a href="../networking/"><span>Next</span>Networking</a></nav>
+    </main>
+  </div>
+  <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
+</body>
+</html>

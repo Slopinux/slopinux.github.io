@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Build Slopinux on x86_64 Linux and boot its initramfs in QEMU.">
+  <meta name="description" content="Build Slopinux on x86_64 Linux and boot its initramfs, persistent root and graphics image in QEMU.">
   <link rel="canonical" href="https://slopinux.github.io/docs/build/">
   <title>Build and boot · Slopinux Docs</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
@@ -22,23 +22,24 @@
   </header>
   <div class="wrap docs-layout">
     <nav class="docs-sidebar" aria-label="Documentation">
-      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/" aria-current="page">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../slopcc/">slopcc</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
+      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/" aria-current="page">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../slopcc/">slopcc</a></li><li><a href="../slopgfx/">slopgfx</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
     </nav>
     <aside class="docs-contents">
-      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#requirements">Requirements</a></li><li><a href="#first-boot">Build and boot</a></li><li><a href="#persistent-root">Persistent test root</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#requirements">Requirements</a></li><li><a href="#first-boot">Build and boot</a></li><li><a href="#persistent-root">Persistent test root</a></li><li><a href="#graphics">Graphics image</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
     </aside>
     <main id="main" class="docs-main" tabindex="-1">
       <p class="eyebrow">Slopinux Docs</p>
       <h1>Build and boot</h1>
-      <p class="lede">Build the current system from source and run it inside QEMU. The guest starts slopinit as PID 1; the shell image boots straight to an interactive slopsh prompt on the serial console.</p>
+      <p class="lede">Build the current system from source and run it inside QEMU. The guest starts slopinit as PID 1; the default shell image boots to an interactive slopsh prompt on the serial console.</p>
       <section id="requirements"><h2>Requirements</h2>
-<ul><li>An x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3, <code>cpio</code>, <code>mke2fs</code>, <code>fakeroot</code> and stable Rust 1.96.0 or newer with matching Clippy. The build calls rustc directly without Cargo.</li>
+<ul><li>An x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3, <code>cpio</code>, e2fsprogs (<code>mke2fs</code>, <code>debugfs</code>), <code>fakeroot</code>, common shell utilities, the OpenSSL command-line tool, and stable Rust 1.96.0 or newer with matching Clippy and <code>core</code>/<code>alloc</code>/<code>compiler_builtins</code>. The build calls <code>rustc</code> directly without Cargo.</li>
 <li><code>qemu-system-x86_64</code> for booting and testing.</li>
-<li>A readable Linux kernel image with initramfs support and a serial console.</li>
-<li>For the default development boot and network suites, the matching kernel modules under <code>/usr/lib/modules/RELEASE</code>. Python 3.14’s <code>compression.zstd</code> is required for <code>.ko.zst</code> modules.</li></ul>
-<p><a href="https://github.com/Slopinux/slopinux/blob/main/docs/DEPENDENCIES.md">Upstream dependency list and recorded tool versions</a></p></section>
+<li>A readable Linux kernel image with initramfs support and a serial console; optionally GTK/SDL display support in QEMU for <code>run-vga</code> and <code>run-gfx</code>.</li>
+<li>For the default development boot, graphics and network suites, the matching kernel modules under <code>/usr/lib/modules/RELEASE</code>. Python 3.14’s <code>compression.zstd</code> is required for <code>.ko.zst</code> modules. Optional host Wayland/XCB libraries are needed only for the host graphics labs.</li></ul>
+<p><code>make check</code> runs as an ordinary account with at least one supplementary group; a root run is only for a throwaway CI container.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/docs/DEPENDENCIES.md">Upstream dependency list and recorded tool versions</a></p></section>
 <section id="first-boot"><h2>Build and boot</h2>
-<p>Run the build commands from the operating system repository root. The default build audits the runtime binaries before you boot the image.</p>
+<p>Run the build commands from the operating system repository root. The default build audits every runtime binary with the ELF audit before booting an image.</p>
 <div class="terminal snippet">
   <div class="terminal-bar"><span>Build and boot to slopsh</span><button type="button" data-copy="build-docs-code" aria-label="Copy build and boot commands" hidden>Copy</button></div>
   <pre><code id="build-docs-code">git clone https://github.com/Slopinux/slopinux.git
@@ -54,22 +55,39 @@ make run-slopsh</code></pre>
   <pre><code id="kernel-docs-code">make run-slopsh KERNEL=/path/to/vmlinuz</code></pre>
 </div>
 <div class="terminal snippet">
+  <div class="terminal-bar"><span>Host checks and QEMU suites</span><button type="button" data-copy="test-docs-code" aria-label="Copy testing commands" hidden>Copy</button></div>
+  <pre><code id="test-docs-code">make check
+make run-tests</code></pre>
+</div>
+<p><code>make check</code> runs host tests, static analysis, Clippy, audits, fuzzing and reproducibility checks. <code>make run-tests</code> lists 32 QEMU suite targets, including libc and UBSan, slopinit variants, shell, VGA, graphics, login, network, ext4 persistence/crash/recovery, Rust and SPAM suites. Network and graphics images are built for the selected kernel and need its matching modules.</p>
+<div class="terminal snippet">
   <div class="terminal-bar"><span>Shell host checks</span><button type="button" data-copy="slopsh-docs-code" aria-label="Copy slopsh host commands" hidden>Copy</button></div>
   <pre><code id="slopsh-docs-code">make slopsh-test
 make slopsh-bench</code></pre>
 </div>
 <p>The last two targets run the slopsh host suite and its optional benchmark. The <a href="../slopsh/">slopsh guide</a> covers the language and current limits.</p>
-<p>The default <code>make run</code> / <code>make run-slopsh</code> development image includes slopnet, a virtio card, static IPv4, a default route and DNS through QEMU NAT. It requires the selected kernel’s matching drivers. The plain <code>slopsh-initramfs.cpio</code> stays kernel-independent for image checks and reproducibility. Use <code>make run-test-slopnet</code> and <code>make run-test-slopnet-dhcp</code> for scripted network tests; the <a href="../networking/">networking guide</a> covers requirements and guest commands.</p>
+<p>The default <code>make run</code> / <code>make run-slopsh</code> development image includes slopnet, a virtio card, static IPv4, a default route and DNS through QEMU NAT. It requires the selected kernel’s matching drivers. The plain <code>slopsh-initramfs.cpio</code> stays kernel-independent for image checks and reproducibility. Use <code>make run-test-slopnet</code> and <code>make run-test-slopnet-dhcp</code> (or <code>make run-tests</code>) for scripted network tests; the <a href="../networking/">networking guide</a> covers requirements and guest commands.</p>
+<p><code>make run-vga</code> boots <code>vga-initramfs</code> with Slopsh on <code>tty1</code> and a serial kernel log; <code>make run-vga-login</code> puts getty/login on both <code>ttyS0</code> and <code>tty1</code>. <code>make run-test-vga</code> and <code>make run-test-vga-shell</code> are their headless QMP tests.</p>
 <p class="callout">Keep slopinit, the shell and privileged system components inside the QEMU guest. The current images are for development and testing.</p>
 </section>
-<section id="persistent-root"><h2>Persistent test root</h2><p><code>make stage6-root-image</code> builds a reproducible 256 MiB ext4 root on virtio. <code>make run-test-stage6-system KERNEL=/path/to/vmlinuz TIMEOUT=180</code> boots it twice to check console login, users, per-user services and journal persistence. Additional <code>make run-test-stage6-crash</code> and <code>make run-test-userdb-recovery</code> suites check unclean shutdown and damaged or unsafe account files. Recovery relies on ext4 journal replay; Slopinux has no fsck. Its fixture passwords and salts are public test data; it is a test system. The default shell initramfs remains ephemeral. There is no downloadable release or installer yet.</p></section>
+<section id="persistent-root"><h2>Persistent test root</h2><p><code>make stage6-root-image</code> builds a reproducible 256 MiB ext4 root on virtio. <code>make run-test-stage6-system KERNEL=/path/to/vmlinuz</code> boots it twice to check console login, users, per-user services and journal persistence. Additional <code>make run-test-stage6-crash</code> and <code>make run-test-userdb-recovery</code> suites check unclean shutdown and damaged or unsafe account files. Recovery relies on ext4 journal replay; Slopinux has no fsck. Its fixture passwords and salts are public test data; it is a test system, not a deployment recipe. There is no downloadable release or installer yet.</p></section>
+<section id="graphics"><h2>Graphics image</h2>
+<p><code>make run-gfx QEMU_DISPLAY=gtk</code> boots the dedicated <code>gfx-initramfs</code>, which stages the kernel’s <code>bochs</code>, <code>i8042</code>, <code>atkbd</code>, <code>evdev</code> and <code>psmouse</code> drivers, mounts devpts and leaves a serial root shell. At that prompt run <code>slopgfx desktop</code>, <code>slopgfx desktop counter palette</code>, <code>slopgfx desktop bars</code> or <code>slopgfx desktop terminal</code>. Esc exits a session and F2 restores tty1. Default images do not load graphics modules or include <code>slopgfx</code>.</p>
+<div class="terminal snippet">
+  <div class="terminal-bar"><span>Graphics image</span><button type="button" data-copy="gfx-docs-code" aria-label="Copy graphics image commands" hidden>Copy</button></div>
+  <pre><code id="gfx-docs-code">make run-gfx QEMU_DISPLAY=gtk
+make run-test-gfx</code></pre>
+</div>
+<p><code>make run-test-gfx</code> is the headless QEMU integration suite. The <a href="../slopgfx/">slopgfx guide</a> covers commands, the desktop and PTY terminal, scripted controls, KMS flips, the benchmark, host-only compatibility labs and limits.</p>
+</section>
 <section id="troubleshooting"><h2>Troubleshooting</h2>
 <dl class="checks">
-<div><dt>A required tool is missing</dt><dd>Run <code>make check-env</code> from the OS repository root to see which tools it cannot find.</dd></div>
+<div><dt>A required tool is missing</dt><dd>Run <code>make check-env</code> from the OS repository root to see which tools, static runtime files, Rust libraries or test-user group setup it cannot find.</dd></div>
 <div><dt>QEMU cannot find the kernel</dt><dd>Check the image path and whether your user can read it. Pass it explicitly with <code>KERNEL=</code>.</dd></div>
+<div><dt>A network or graphics image does not build</dt><dd>Those images need the selected kernel’s matching module tree. Check <code>KERNEL=</code>, the module path under <code>/usr/lib/modules/RELEASE</code>, and Python’s <code>compression.zstd</code> for <code>.ko.zst</code> modules. See the <a href="../networking/">networking</a> and <a href="../slopgfx/">slopgfx</a> guides.</dd></div>
 <div><dt>You want a shell prompt</dt><dd>Run <code>make run-slopsh</code>. It boots slopinit with an interactive slopsh unit on the serial console. Ctrl-C ends the foreground command while preserving the shell; Ctrl-Z stops it. Use <code>jobs</code>, <code>fg</code> and <code>bg</code> to manage jobs.</dd></div>
 </dl>
-<p><a href="https://github.com/Slopinux/slopinux/blob/main/README.md">Upstream build instructions</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/main/Makefile">Build targets and defaults</a></p></section>
+<p><a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/README.md">Upstream build instructions</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/Makefile">Build targets and defaults</a></p></section>
       <p id="copy-status" class="copy-status" role="status"></p>
       <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../"><span>Previous</span>Introduction</a><a href="../architecture/"><span>Next</span>Architecture</a></nav>
     </main>
