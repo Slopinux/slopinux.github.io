@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="slopcc is Slopinux’s original C compiler: branch state, the 14a–14n plan, commands and limits.">
+  <meta name="description" content="slopcc is Slopinux’s original C compiler: self-hosting, SPAM packages, commands and limits.">
   <link rel="canonical" href="https://slopinux.github.io/docs/slopcc/">
   <title>slopcc · Slopinux Docs</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
@@ -25,69 +25,67 @@
       <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../slopcc/" aria-current="page">slopcc</a></li><li><a href="../slopgfx/">slopgfx</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
     </nav>
     <aside class="docs-contents">
-      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#state">Current state</a></li><li><a href="#why">Why an original compiler</a></li><li><a href="#plan">Plan and sub-items</a></li><li><a href="#commands">Commands on the branches</a></li><li><a href="#limits">Limits and next step</a></li></ol></nav>
+      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#state">Current state</a></li><li><a href="#why">Why an original compiler</a></li><li><a href="#plan">Plan and sub-items</a></li><li><a href="#commands">Build and test</a></li><li><a href="#limits">Limits and next step</a></li></ol></nav>
     </aside>
     <main id="main" class="docs-main" tabindex="-1">
       <p class="eyebrow">Slopinux Docs</p>
       <h1>slopcc</h1>
-      <p class="lede"><code>slopcc</code> is Slopinux’s original C compiler, written from the C17 standard, the x86-64 System V ABI and the ELF specification. It exists so packages can eventually be built from source on Slopinux itself.</p>
+      <p class="lede"><code>slopcc</code> is Slopinux’s original C compiler, written from the C17 standard, the x86-64 System V ABI and the ELF specification. SPAM uses it to build packages from source inside QEMU.</p>
 
       <section id="state"><h2>Current state</h2>
-<p>At the <time datetime="2026-12-19">December 19, 2026</time> snapshot, the compiler is <strong>not merged into public <code>main</code></strong>. Sub-items 14a–14m are implemented on open stacked branches and pull requests, and 14n has not started:</p>
-<ul>
-<li><strong>14a–14c:</strong> lexer/preprocessor (<code>-E</code>, PR <a href="https://github.com/Slopinux/slopinux/pull/108">#108</a>), parser and syntax tree (<code>--dump-tree</code>, PR <a href="https://github.com/Slopinux/slopinux/pull/112">#112</a>), semantic analysis, types and layout (<code>-fsyntax-only</code>/<code>--dump-types</code>, PR <a href="https://github.com/Slopinux/slopinux/pull/122">#122</a>).</li>
-<li><strong>14d–14f:</strong> integer and pointer code generation (<code>-S</code>/<code>--dump-ir</code>, PR <a href="https://github.com/Slopinux/slopinux/pull/185">#185</a>), floating point (PR <a href="https://github.com/Slopinux/slopinux/pull/188">#188</a>), and variadics, aggregates by value, the rest of the ABI, <code>__int128</code>, builtins and <code>__asm__</code> (PR <a href="https://github.com/Slopinux/slopinux/pull/211">#211</a>).</li>
-<li><strong>14g–14j:</strong> the <code>slopas</code> assembler (PR <a href="https://github.com/Slopinux/slopinux/pull/187">#187</a>), <code>slopld</code> static linker and <code>sloparc</code> archiver (PR <a href="https://github.com/Slopinux/slopinux/pull/186">#186</a>), sloplibc built with the slop tools (PR <a href="https://github.com/Slopinux/slopinux/pull/212">#212</a>), and every other C component and C test program built with them (PR <a href="https://github.com/Slopinux/slopinux/pull/217">#217</a>).</li>
-<li><strong>14k–14m:</strong> trap-on-undefined-behaviour instrumentation (PR <a href="https://github.com/Slopinux/slopinux/pull/218">#218</a>), basic <code>-O1</code> optimisation with a measured gain (PR <a href="https://github.com/Slopinux/slopinux/pull/221">#221</a>), and self-hosting (PR <a href="https://github.com/Slopinux/slopinux/pull/227">#227</a>). PR #227’s update reports stage 2 and stage 3 byte-identical at <code>-O0</code> and <code>-O1</code> after fixing an evaluation-order bug; selected stage-2 suites and libc builds pass, while full CI and owner acceptance remain pending.</li>
-</ul>
-<p><strong>14n</strong>, an installable SPAM <code>slopcc</code> package plus a build recipe, is planned but not started. The branches pass their host suites and differential/fuzz checks against GCC; those are branch results, not claims about public <code>main</code>.</p>
-<p><a href="https://github.com/Slopinux/slopinux/blob/stage8-14m-slopcc-selfhost/docs/slopcc/README.md">Upstream compiler reference (branch)</a> · <a href="https://github.com/Slopinux/slopinux/tree/stage8-14m-slopcc-selfhost/slopcc">Compiler sources (branch)</a> · <a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/docs/ROADMAP.md">Stage 8 criteria</a></p></section>
+<p>As of <time datetime="2026-12-20">December 20, 2026</time>, <a href="https://github.com/Slopinux/slopinux/commit/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa">public main</a> includes all 14 compiler changes. Upstream rates the compiler <strong>unit-tested</strong>. Owner acceptance remains open for UBSan instrumentation, self-hosting and package delivery.</p>
+<p>The compiler can rebuild itself. The GCC-built compiler builds a second copy, which then builds a third. The <a href="https://github.com/Slopinux/slopinux/blob/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/docs/ROADMAP.md">roadmap</a> records byte-identical stage 2 and 3 outputs at both <code>-O0</code> and <code>-O1</code>. Both stage-2 test jobs passed on <a href="https://github.com/Slopinux/slopinux/actions/runs/50599417993">65354e8f</a>. Both host check jobs and the QEMU job failed on that earlier revision.</p>
+<p>In QEMU, SPAM uses <code>slopcc-bootstrap</code> to compile <code>slopcc</code> from source, then builds, installs and runs <code>slophello</code> with the new toolchain. <a href="https://github.com/Slopinux/slopinux/blob/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/docs/STATUS.md">Upstream reports 49 passing checks</a> for this guest test, including byte comparisons. A key holder still needs to publish the packages to the <a href="https://github.com/Slopinux/slopinux/blob/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/docs/spam/LIVE-REPO.md">live test repository</a>.</p>
+<p><a href="https://github.com/Slopinux/slopinux/blob/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/docs/slopcc/README.md">Upstream compiler reference</a> · <a href="https://github.com/Slopinux/slopinux/tree/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/slopcc">Compiler sources</a> · <a href="https://github.com/Slopinux/slopinux/blob/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/docs/ROADMAP.md">Stage 8 criteria</a></p></section>
 
       <section id="why"><h2>Why an original compiler</h2>
-<p>SPAM work item #14 says packages should eventually build from source on Slopinux without relying on a host compiler. The compiler is therefore part of the userspace boundary: it is original C code, not a port of GCC, Clang, TCC or another compiler, and it must build every Slopinux C component and then itself.</p>
-<p>The owner fixed the scope on 2026-12-06 and 2026-12-07: a C17 subset large enough for Slopinux’s own sources, all C components in scope, the GCC constructs those sources already use (<code>__attribute__</code>, <code>__builtin_*</code>, <code>__int128</code>, a limited <code>__asm__</code>), original <code>slopas</code>/<code>slopld</code>/<code>sloparc</code> tools, basic optimisation with a measured gain, and self-hosting. It is delivered as a SPAM package, not part of the base image.</p></section>
+<p>SPAM work item #14 says packages should build from source on Slopinux without relying on a host compiler. The compiler is therefore part of the userspace boundary: it is original C code, not a port of GCC, Clang, TCC or another compiler, and it must build every Slopinux C component and then itself.</p>
+<p>The owner fixed the scope on 2026-12-06 and 2026-12-07: a C17 subset large enough for Slopinux’s own sources, all C components in scope, the GCC constructs those sources already use (<code>__attribute__</code>, <code>__builtin_*</code>, <code>__int128</code>, a limited <code>__asm__</code>), original <code>slopas</code>/<code>slopld</code>/<code>sloparc</code> tools, basic optimisation with a measured gain, and self-hosting. The package is separate from the base image.</p></section>
 
       <section id="plan"><h2>Plan and sub-items</h2>
-<p>One pull request per sub-item, each with its own acceptance test. The current plan and open PRs:</p>
+<p>Each link leads to the merged change. The roadmap tracks acceptance separately.</p>
 <table><caption>slopcc sub-items</caption><thead><tr><th scope="col">Item</th><th scope="col">Work</th><th scope="col">State</th></tr></thead><tbody>
-<tr><th scope="row">14a</th><td>Lexer and preprocessor (<code>-E</code>), C17 phases 1–4</td><td>Open branch · PR #108</td></tr>
-<tr><th scope="row">14b</th><td>Parser, declarations/statements/expressions, syntax tree (<code>--dump-tree</code>)</td><td>Open branch · PR #112</td></tr>
-<tr><th scope="row">14c</th><td>Semantic analysis, types, conversions, constant expressions, SysV layout</td><td>Open branch · PR #122</td></tr>
-<tr><th scope="row">14d</th><td>Integer and pointer code generation, SysV scalar calling convention</td><td>Open branch · PR #185</td></tr>
-<tr><th scope="row">14e</th><td><code>float</code>, <code>double</code>, <code>long double</code> and conversions</td><td>Open branch · PR #188</td></tr>
-<tr><th scope="row">14f</th><td>Variadic functions, aggregates by value, rest of the ABI, <code>__int128</code>, builtins and <code>__asm__</code></td><td>Open branch · PR #211</td></tr>
-<tr><th scope="row">14g</th><td>Assembler <code>slopas</code> for emitted code and sloplibc’s <code>.S</code> files</td><td>Open branch · PR #187</td></tr>
-<tr><th scope="row">14h</th><td>Static linker <code>slopld</code> and archiver <code>sloparc</code></td><td>Open branch · PR #186</td></tr>
-<tr><th scope="row">14i</th><td>Build <code>libsloplibc.a</code> and <code>start.o</code> with the slop tools</td><td>Open branch · PR #212</td></tr>
-<tr><th scope="row">14j</th><td>Build every other C component and its test programs with slopcc’s tools</td><td>Open branch · PR #217</td></tr>
-<tr><th scope="row">14k</th><td>Trap-on-undefined-behaviour instrumentation</td><td>Open branch · PR #218</td></tr>
-<tr><th scope="row">14l</th><td>Basic optimisation (<code>-O1</code>) with the owner’s measured-gain threshold</td><td>Open branch · PR #221</td></tr>
-<tr><th scope="row">14m</th><td>Self-hosting: stage 2 and stage 3 byte-identical and tests passing</td><td>Open branch · PR #227</td></tr>
-<tr><th scope="row">14n</th><td>SPAM package and a recipe that builds a C program in QEMU</td><td>Planned</td></tr>
+<tr><th scope="row">14a</th><td>Lexer and preprocessor (<code>-E</code>), C17 phases 1–4</td><td><a href="https://github.com/Slopinux/slopinux/pull/108">Merged · PR #108</a></td></tr>
+<tr><th scope="row">14b</th><td>Parser, declarations/statements/expressions, syntax tree (<code>--dump-tree</code>)</td><td><a href="https://github.com/Slopinux/slopinux/pull/112">Merged · PR #112</a></td></tr>
+<tr><th scope="row">14c</th><td>Semantic analysis, types, conversions, constant expressions, SysV layout</td><td><a href="https://github.com/Slopinux/slopinux/pull/122">Merged · PR #122</a></td></tr>
+<tr><th scope="row">14d</th><td>Integer and pointer code generation, SysV scalar calling convention</td><td><a href="https://github.com/Slopinux/slopinux/pull/185">Merged · PR #185</a></td></tr>
+<tr><th scope="row">14e</th><td><code>float</code>, <code>double</code>, <code>long double</code> and conversions</td><td><a href="https://github.com/Slopinux/slopinux/pull/188">Merged · PR #188</a></td></tr>
+<tr><th scope="row">14f</th><td>Variadic functions, aggregates by value, rest of the ABI, <code>__int128</code>, builtins and <code>__asm__</code></td><td><a href="https://github.com/Slopinux/slopinux/pull/211">Merged · PR #211</a></td></tr>
+<tr><th scope="row">14g</th><td>Assembler <code>slopas</code> for emitted code and sloplibc’s <code>.S</code> files</td><td><a href="https://github.com/Slopinux/slopinux/pull/187">Merged · PR #187</a></td></tr>
+<tr><th scope="row">14h</th><td>Static linker <code>slopld</code> and archiver <code>sloparc</code></td><td><a href="https://github.com/Slopinux/slopinux/pull/186">Merged · PR #186</a></td></tr>
+<tr><th scope="row">14i</th><td>Build <code>libsloplibc.a</code> and <code>start.o</code> with the slop tools</td><td><a href="https://github.com/Slopinux/slopinux/pull/212">Merged · PR #212</a></td></tr>
+<tr><th scope="row">14j</th><td>Build the other C components and selected tests with slopcc’s tools</td><td><a href="https://github.com/Slopinux/slopinux/pull/217">Merged · PR #217</a></td></tr>
+<tr><th scope="row">14k</th><td>Trap-on-undefined-behaviour instrumentation</td><td><a href="https://github.com/Slopinux/slopinux/pull/218">Merged · PR #218</a></td></tr>
+<tr><th scope="row">14l</th><td>Basic optimisation (<code>-O1</code>) with the owner’s measured-gain threshold</td><td><a href="https://github.com/Slopinux/slopinux/pull/221">Merged · PR #221</a></td></tr>
+<tr><th scope="row">14m</th><td>Self-hosting: stage 2 and stage 3 byte-identical at both optimisation levels</td><td><a href="https://github.com/Slopinux/slopinux/pull/227">Merged · PR #227</a></td></tr>
+<tr><th scope="row">14n</th><td>SPAM package and a recipe that builds a C program in QEMU</td><td><a href="https://github.com/Slopinux/slopinux/pull/387">Merged · PR #387</a></td></tr>
 </tbody></table>
 <p>The optimiser works on a small three-address IR. Basic folding, dead-code elimination and register allocation are implemented; unsupported <code>-O</code> levels are rejected. The assembler writes ELF64 relocatable objects, and the linker produces static <code>ET_EXEC</code> outputs checked by the ELF audit.</p></section>
 
-      <section id="commands"><h2>Commands on the branches</h2>
-<p>The branches expose these modes and tools:</p>
-<div class="terminal snippet"><div class="terminal-bar"><span>slopcc branch commands</span><button type="button" data-copy="slopcc-commands-code" aria-label="Copy slopcc branch commands" hidden>Copy</button></div><pre><code id="slopcc-commands-code">slopcc -E file.c
+      <section id="commands"><h2>Build and test</h2>
+<p>Run <code>make slopcc</code> in the OS repository. These examples assume the default <code>build/bin</code> directory is on your PATH and <code>file.c</code> is a local input.</p>
+<div class="terminal snippet"><div class="terminal-bar"><span>slopcc commands</span><button type="button" data-copy="slopcc-commands-code" aria-label="Copy slopcc commands" hidden>Copy</button></div><pre><code id="slopcc-commands-code">slopcc -E file.c
 slopcc --dump-tree file.c
 slopcc -fsyntax-only file.c
 slopcc --dump-types file.c
 slopcc -S file.c
 slopcc --dump-ir file.c
-slopas -o file.o file.s
-slopld -o program file1.o file2.o</code></pre></div>
-<p><code>slopcc -S</code> and <code>--dump-ir</code> accept <code>-O0</code> (default) or <code>-O1</code>/<code>-O</code> and the project’s UBSan trap flags; other optimisation levels and sanitizers are refused. <code>slopcc -c</code> is still refused with a usage error naming <code>slopas</code>: the compiler driver does not yet invoke the assembler and linker itself. Self-hosting targets include <code>make slopcc-selfhost</code>, <code>make slopcc-libc-stage2</code> and <code>make slopcc-stage2-suites</code> on the branches. Exact forms and limits are in the branch reference.</p></section>
+slopcc -c -o file.o file.c</code></pre></div>
+<p><code>-c</code> invokes the adjacent <code>slopas</code>. Link separately with <code>slopld</code>. Optimisation defaults to <code>-O0</code>. Use <code>-O1</code> or <code>-O</code> for constant folding, dead-code elimination and register allocation.</p>
+<ul>
+<li><code>make slopcc-selfhost</code> compares stages 2 and 3 at both optimisation levels.</li>
+<li><code>make slopcc-packages</code> prepares three package trees and two recipes locally.</li>
+<li><code>make run-test-slopcc-package</code> boots QEMU for the sandboxed builds. The test marks the bootstrap tools with an extra byte so a recipe that merely copies them fails the comparison.</li>
+</ul></section>
 
       <section id="limits"><h2>Limits and next step</h2>
 <ul>
-<li>No compiler branch is merged into <code>main</code>; full CI after the latest fixes, maintainer review and owner acceptance are outstanding.</li>
-<li>14n SPAM packaging and an end-to-end recipe build inside QEMU have not started.</li>
-<li>C17 is the reference. Slopinux does not use variable-length arrays, <code>_Atomic</code>, complex types or threads; the corresponding feature macros are defined as unavailable. A limited set of GCC extensions used by existing sources is accepted; other laxness is an error.</li>
+<li>Open reports cover <a href="https://github.com/Slopinux/slopinux/issues/367">structure assignments</a>, <a href="https://github.com/Slopinux/slopinux/issues/398">incorrect UBSan traps</a> and <a href="https://github.com/Slopinux/slopinux/issues/402">missing files in prepared packages</a>.</li>
+<li>The compiler supports thread-local storage and a subset of integer atomics. Variable-length arrays, complex types and unrestricted inline assembly remain outside its scope.</li>
 <li>No default include directories: build recipes pass include paths explicitly. <code>__DATE__</code> and <code>__TIME__</code> stay fixed for reproducible builds.</li>
-<li>UBSan builds of the tools themselves, debug-allocator builds and fuzzers are not built with slopcc; some acceptance questions await the owners. See the upstream reference for the complete boundary.</li>
+<li>GCC still builds the initial toolchain, <code>malloc-debug</code>, <code>malloc-test</code>, <code>sandbox-probe</code> and the C portions of Rust tests.</li>
 </ul>
-<p><a href="https://github.com/Slopinux/slopinux/blob/stage8-14m-slopcc-selfhost/docs/slopcc/README.md">Read the full design, owner decisions and handoff</a></p></section>
+<p><a href="https://github.com/Slopinux/slopinux/blob/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/docs/slopcc/README.md">Read the full design, owner decisions and handoff</a></p></section>
 
       <p id="copy-status" class="copy-status" role="status"></p>
       <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../slopsh/"><span>Previous</span>slopsh</a><a href="../slopgfx/"><span>Next</span>slopgfx</a></nav>

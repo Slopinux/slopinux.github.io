@@ -33,11 +33,11 @@
       <p class="lede">Build the current system from source and run it inside QEMU. The guest starts slopinit as PID 1; the default shell image boots to an interactive slopsh prompt on the serial console.</p>
       <section id="requirements"><h2>Requirements</h2>
 <ul><li>An x86_64 Linux host with Git, GCC, GNU binutils, GNU make, Python 3, <code>cpio</code>, e2fsprogs (<code>mke2fs</code>, <code>debugfs</code>), <code>fakeroot</code>, common shell utilities, the OpenSSL command-line tool, and stable Rust 1.96.0 or newer with matching Clippy and <code>core</code>/<code>alloc</code>/<code>compiler_builtins</code>. The build calls <code>rustc</code> directly without Cargo.</li>
-<li><code>qemu-system-x86_64</code> for booting and testing.</li>
+<li><code>qemu-system-x86_64</code> for guest boots. For <code>make check</code>, install user-mode <code>qemu-x86_64</code> with TCG plugin support, QEMU plugin headers and GLib headers for the optimiser benchmark.</li>
 <li>A readable Linux kernel image with initramfs support and a serial console; optionally GTK/SDL display support in QEMU for <code>run-vga</code> and <code>run-gfx</code>.</li>
 <li>For the default development boot, graphics and network suites, the matching kernel modules under <code>/usr/lib/modules/RELEASE</code>. Python 3.14’s <code>compression.zstd</code> is required for <code>.ko.zst</code> modules. Optional host Wayland/XCB libraries are needed only for the host graphics labs.</li></ul>
 <p><code>make check</code> runs as an ordinary account with at least one supplementary group; a root run is only for a throwaway CI container.</p>
-<p><a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/docs/DEPENDENCIES.md">Upstream dependency list and recorded tool versions</a></p></section>
+<p><a href="https://github.com/Slopinux/slopinux/blob/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/docs/DEPENDENCIES.md">Upstream dependency list and recorded tool versions</a></p></section>
 <section id="first-boot"><h2>Build and boot</h2>
 <p>Run the build commands from the operating system repository root. The default build audits every runtime binary with the ELF audit before booting an image.</p>
 <div class="terminal snippet">
@@ -59,7 +59,7 @@ make run-slopsh</code></pre>
   <pre><code id="test-docs-code">make check
 make run-tests</code></pre>
 </div>
-<p><code>make check</code> runs host tests, static analysis, Clippy, audits, fuzzing and reproducibility checks. <code>make run-tests</code> lists 32 QEMU suite targets, including libc and UBSan, slopinit variants, shell, VGA, graphics, login, network, ext4 persistence/crash/recovery, Rust and SPAM suites. Network and graphics images are built for the selected kernel and need its matching modules.</p>
+<p><code>make check</code> runs host tests, static analysis, Clippy, audits, fuzzing and reproducibility checks. <code>make run-tests</code> lists 45 QEMU suite targets, including libc and UBSan, slopinit variants, shell, VGA, graphics, login, network, ext4 persistence/crash/recovery, Rust, SPAM and slopcc suites. Network and graphics images are built for the selected kernel and need its matching modules.</p>
 <div class="terminal snippet">
   <div class="terminal-bar"><span>Shell host checks</span><button type="button" data-copy="slopsh-docs-code" aria-label="Copy slopsh host commands" hidden>Copy</button></div>
   <pre><code id="slopsh-docs-code">make slopsh-test
@@ -87,7 +87,7 @@ make run-test-gfx</code></pre>
 <div><dt>A network or graphics image does not build</dt><dd>Those images need the selected kernel’s matching module tree. Check <code>KERNEL=</code>, the module path under <code>/usr/lib/modules/RELEASE</code>, and Python’s <code>compression.zstd</code> for <code>.ko.zst</code> modules. See the <a href="../networking/">networking</a> and <a href="../slopgfx/">slopgfx</a> guides.</dd></div>
 <div><dt>You want a shell prompt</dt><dd>Run <code>make run-slopsh</code>. It boots slopinit with an interactive slopsh unit on the serial console. Ctrl-C ends the foreground command while preserving the shell; Ctrl-Z stops it. Use <code>jobs</code>, <code>fg</code> and <code>bg</code> to manage jobs.</dd></div>
 </dl>
-<p><a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/README.md">Upstream build instructions</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/4e47f405912b33399cc84a145b4e166ad4217707/Makefile">Build targets and defaults</a></p></section>
+<p><a href="https://github.com/Slopinux/slopinux/blob/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/README.md">Upstream build instructions</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/9a9de1cbe9236c1d91c7ca39d5590c6d886f88aa/Makefile">Build targets and defaults</a></p></section>
       <p id="copy-status" class="copy-status" role="status"></p>
       <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../"><span>Previous</span>Introduction</a><a href="../architecture/"><span>Next</span>Architecture</a></nav>
     </main>
