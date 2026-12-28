@@ -2,61 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="description" content="Run host checks and QEMU tests and understand what the project audits.">
-  <link rel="canonical" href="https://slopinux.github.io/docs/testing/">
-  <title>Testing · Slopinux Docs</title>
-  <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
-  <link rel="stylesheet" href="../../site.css">
-  <link rel="stylesheet" href="../docs.css">
-  <script src="../../site.js" defer></script>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=../../wiki/testing.html">
+  <link rel="canonical" href="https://slopinux.github.io/wiki/testing.html">
+  <title>Moved · Slopinux Wiki</title>
 </head>
-<body class="docs-page">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="../../"><img src="../../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
-      <nav class="docs-header-links" aria-label="Site"><a href="../../">Home</a><a href="../">Docs</a><a href="../../wiki/">Wiki</a><a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a></nav>
-    </div>
-  </header>
-  <div class="wrap docs-layout">
-    <nav class="docs-sidebar" aria-label="Documentation">
-      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../slopcc/">slopcc</a></li><li><a href="../slopgfx/">slopgfx</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/" aria-current="page">Testing</a></li><li><a href="../contributing/">Contributing</a></li></ul>
-    </nav>
-    <aside class="docs-contents">
-      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#run-the-suites">Run the suites</a></li><li><a href="#network-test-safety">Test requirements and safety</a></li><li><a href="#dependency-audit">Dependency audit</a></li><li><a href="#memory-and-analysis">Memory, analysis and fuzzing</a></li></ol></nav>
-    </aside>
-    <main id="main" class="docs-main" tabindex="-1">
-      <p class="eyebrow">Slopinux Docs</p>
-      <h1>Testing</h1>
-      <p class="lede">Use the host checks for fast feedback and the QEMU suites to exercise actual boot and guest behavior. Run these commands from the main repository’s root; each component’s own repository has the same <code>make check</code> and <code>make run-tests</code> for its own suites.</p>
-      <section id="run-the-suites"><h2>Run the suites</h2><div class="terminal snippet">
-  <div class="terminal-bar"><span>Host and QEMU tests</span><button type="button" data-copy="qa-docs-code" aria-label="Copy host and qemu tests commands" hidden>Copy</button></div>
-  <pre><code id="qa-docs-code">make check
-make run-tests</code></pre>
-</div>
-<p><code>make check</code> covers host unit and error-path tests, GCC static analysis, Rust Clippy, ELF and initramfs checks, generated-input fuzzing, UBSan trap builds, allocator checks, decisions/object-dependency checks and reproducibility. Run it as an ordinary account with at least one supplementary group (required by the <code>passwd</code> ownership tests). Root <code>make check</code> is only for the project’s throwaway CI container; never run it as root on a developer host.</p>
-<p>At the <time datetime="2026-12-28">December 28, 2026</time> <a href="https://github.com/Slopinux/slopinux/commit/22baa53b98cebef6de4372f36e2e04b10abc8808">22baa53b snapshot</a>, <code>make run-tests</code> lists 48 QEMU suite targets, including slophello, libc and UBSan, six slopinit suites, the interactive shell, VGA, <code>slopbox</code> find-race, <code>slopgfx</code> graphics, console login, static and DHCP networking, Stage 6 ext4 persistence, crash recovery and installed packages, account recovery, the SDK, Rust, eight SPAM suites, UBSan system images and compiler tests. It runs 36 suites first, then 12 that boot the programs as compiled by <code>slopcc</code>.</p>
-<p><code>make run-tests-media</code> boots the disk, the installer and Live through OVMF firmware and SlopBoot. <a href="../build/#media">The build guide</a> lists the extra tools it needs.</p>
-<p>CI on <code>main</code> runs five jobs: <code>make check</code> as an ordinary user and as root in a throwaway container, <code>make run-tests</code>, <code>make run-tests-media</code>, and <code>make slopcc-components-test</code>, which repeats the components’ host suites on programs built by the pinned <code>slopcc</code>. All five passed in the <a href="https://github.com/Slopinux/slopinux/actions/runs/52207772163">last completed run</a>, at 18a25523 on December 28. The <a href="https://github.com/Slopinux/slopinux/actions/runs/52289416972">run for this snapshot</a> was pending when checked.</p>
-<p>A component’s repository runs its own suites against a pinned SDK, which brings the C library, the build rules, the ELF audit and a small test image. The compiler’s own suites, including self-hosting, run in the <a href="https://github.com/Slopinux/slopcc"><code>slopcc</code></a> repository. Suites that need several components stay in the main repository. In every component repository with CI, the latest run on <code>main</code> had passed when checked on December 28. One open report concerns <a href="https://github.com/Slopinux/slopinux/issues/594">two <code>sloplibc</code> tests that fail on a busy computer</a>.</p>
-<p>Recent suites add coverage for TLS primitives and the TLS 1.3 client (vectors, RFC 8448 trace replays, OpenSSL loopback, X.509 path/host-name/anchor fuzzing), signed local/HTTP/HTTPS repositories, publishing and removing packages, the build sandbox/recipes/build dependencies, history/rollback fault matrices, lock/export/import, doctor, completion, source-archive extraction, <code>slopgfx</code> host/guest behaviour, images built from installed packages and from lock files, and the media’s installation and boot paths. SPAM’s real CLI and installed ELF programs run as an ordinary guest user, and system-scope cases run as root. Reports in <code>build/reports/</code> identify the booted kernel and toolchain.</p>
-<p>Optional Rust host target tests (<code>make run-test-rust-std</code>, <code>make rust-native-package</code>, <code>make run-test-rust-native</code>) build with the checked source archives under <code>build/</code>, use more memory (2 GiB for the native package guest), use a test signing key and are not part of default images, <code>make check</code> or <code>make run-tests</code>. This website update did not rerun OS suites.</p>
-</section>
-<section id="network-test-safety"><h2>Test requirements and safety</h2><p>Run host checks as an ordinary account. Effective-capability guards make refusal-path cases skip root or callers holding the relevant network/module capability. Privileged network changes, module loading and other Slopinux system components stay inside QEMU. Root host checks run only in the project’s throwaway CI container; never run <code>make check</code> as root on a developer host.</p><p>The default development boot, network images and graphics image require drivers matching <code>KERNEL</code>; see the <a href="../networking/">networking guide</a> and <a href="../slopgfx/">slopgfx guide</a>. Runners probe KVM before selecting it, with TCG as fallback; CI requires KVM. Host-only Wayland and XCB graphics labs also need optional host libraries. Prefer the latest dated evidence over older emulation or timeout notes retained in status.</p></section>
-<section id="dependency-audit"><h2>Dependency audit</h2>
-<p>The ELF audit examines executables and their linker maps. It requires static x86_64 ELF output, rejects dynamic runtime dependencies and checks every linked input for unexpected host objects or libraries, including compiler helper attribution. Rust binaries are audited against an explicit sysroot allowlist for <code>core</code>, <code>alloc</code> and <code>compiler_builtins</code>. The opt-in Rust toolchain package has a separate package audit; base audit rules are never relaxed for it.</p>
-<p>Reproducibility checks compare clean builds byte for byte, including binaries, archives and disk images. Audit self-tests deliberately include binaries and linker maps that violate the runtime boundary.</p>
-</section>
-<section id="memory-and-analysis"><h2>Memory, analysis and fuzzing</h2>
-<p>GCC’s analyzer checks C sources and Clippy checks every Rust crate, with warnings as errors. The debug allocator uses guard canaries and poisoning to detect specific heap misuse; the bounded size-class allocator has visit-count, differential, corruption-probe and Rust scaling tests. UBSan trap builds detect selected undefined behaviour without linking a sanitizer runtime, and their trap instrumentation is exercised on deliberate faults.</p>
-<p>Deterministic generated-input suites exercise the preprocessor, parser, semantic analysis, shell, configuration, user/group database, journal records, network parsers, package formats, repository metadata, HTTP/HTTPS download paths, X.509/host names/trust anchors and graphics parsers. Test evidence is scoped to the suites, toolchain and kernel that were exercised; follow-up coverage and limitations are tracked in upstream status.</p>
-<p><a href="https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/TESTING.md">Upstream test matrix and quality gates</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/STATUS.md">Recorded test results and exclusions</a></p></section>
-      <p id="copy-status" class="copy-status" role="status"></p>
-      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../networking/"><span>Previous</span>Networking</a><a href="../contributing/"><span>Next</span>Contributing</a></nav>
-    </main>
-  </div>
-  <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
+<body>
+  <p>This guide has moved to the <a href="../../wiki/testing.html">Slopinux Wiki</a>.</p>
 </body>
 </html>

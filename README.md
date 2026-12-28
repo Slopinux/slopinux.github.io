@@ -23,7 +23,7 @@ Visit <http://localhost:8000/> for the main site and <http://localhost:8000/wiki
 - in each component’s repository: `docs/COMPONENT/README.md` where it exists, `docs/COMPONENT/STATUS.md`, tags and releases. The main repository’s copies of moved components can be older;
 - merged pull requests, open issues and the release pages of all of them.
 
-Use the evidence recorded for each component. A directory can establish a source link; status badges require documented evidence. Pin links to files by commit, in the repository that owns the file. The repository table in `docs/contributing/index.html` lists the latest release of each component.
+Use the evidence recorded for each component. A directory can establish a source link; status badges require documented evidence. Pin links to files by commit, in the repository that owns the file. The repository table in `wiki/pages/contributing.md` lists the latest release of each component.
 
 The 2026-12-28 snapshot tracks the main repository at [22baa53b](https://github.com/Slopinux/slopinux/commit/22baa53b98cebef6de4372f36e2e04b10abc8808) and the `main` branch of each component’s repository on that day. Stages 1–6 are complete. Stage 9 networking is implemented and tested, with the owner’s completion declaration pending. Stage 7 is deferred; audit issues #131–#143 and policy issues #115–#119 are closed. Stage 8 is current: SPAM items #1–#13 and compiler items 14a–14n are merged, and 14k–14n await owner acceptance. The Stage 10 disk, installer and Live media are system-tested in QEMU. There is no image release.
 
@@ -35,9 +35,9 @@ The wiki and generator are pinned as submodules. Refresh their pointers with `gi
 
 ## Documentation
 
-The guides under `docs/` are plain HTML served from their own URLs. `docs/slopsh/` covers the shell language and current limits; `docs/build/` covers the development images and the disk, installer and Live media; `docs/contributing/` has the table of repositories; `docs/slopcc/` covers the compiler, `cc`, self-hosting checks and package builds; `docs/slopgfx/` covers the graphics image, desktop and its apps, graphical login, scripted controls, KMS/benchmark, host-only labs and limits; `docs/networking/` covers slopnet, the shared resolver and TCP APIs, guest test requirements and open follow-ups. Update guide content alongside changes to the corresponding upstream interfaces or commands. If you add or rename a guide, update the topic navigation and adjacent-guide links in the affected pages. Section IDs power the “On this page” links.
+The platform guides and reference now live in the wiki repository and are built into `/wiki/`. The old `/docs/` URLs are kept only as redirect pages in `docs/`; they contain no article content. The wiki covers getting started, QEMU, installation, Live, diagnostics, the shell and tools, system administration, architecture, contributing, the C library, the compiler and testing. Its menu groups articles by task, the generated links are relative, and the all-pages index has offline full-text search.
 
-The wiki lives in the `wiki/` submodule and is built into `/wiki/`. Edit its `pages/*.md` files in the [Slopinux/slopinux-wiki](https://github.com/Slopinux/slopinux-wiki) repository and follow its `pages/editing.md` guide. The generated wiki uses relative links, so it works unchanged under the `/wiki/` subpath.
+Edit the wiki’s `pages/*.md` files in the [Slopinux/slopinux-wiki](https://github.com/Slopinux/slopinux-wiki) repository and follow its `pages/editing.md` guide. Update the wiki alongside changes to upstream interfaces or commands, and link to its pages from the website instead of duplicating guide content here. If an old `/docs/...` address is retired, update its redirect target in `docs/`.
 
 ## Files
 
@@ -45,8 +45,9 @@ The wiki lives in the `wiki/` submodule and is built into `/wiki/`. Edit its `pa
 - `site.css` contains layout, visual tokens and responsive styles.
 - `site.js` enhances mobile navigation and copy controls.
 - `assets/brand/` contains the official OS logo files from `assets/logo/`. The standalone SVGs have transparent backgrounds for use on the site. `assets/social.png` is the static social card composed using the official drop.
-- `Makefile` checks and builds the deployable `_site/` tree.
+- `Makefile` checks and builds the deployable `_site/` tree, including the wiki with full-text search.
 - `wiki/` is the `Slopinux/slopinux-wiki` submodule; `slopwiki/` is the generator submodule used at build time.
+- `docs/` holds only redirect pages for the retired `/docs/` URLs; the guides live in the wiki.
 - `.github/workflows/pages.yml` builds `_site/` and deploys it to GitHub Pages.
 
 ## Checks and deployment
@@ -55,6 +56,6 @@ Run `node --check site.js` to validate JavaScript syntax. In the local preview, 
 
 On 2026-12-28, headless Chrome checks covered all ten pages at 1440 and 390 px with no horizontal overflow, console errors or page errors. All 20 copy controls passed the text of their block to a stubbed clipboard. The mobile menu’s keyboard controls and focus return, the reduced-motion mascot and the homepage with JavaScript disabled passed. The homepage, build guide and contributing guide were reviewed as screenshots. Local links and anchors, and the paths and anchors of all pinned links, were checked against the website and the source trees, and the other links returned 200. `node --check site.js` and `git diff --check` passed.
 
-Those headless layout checks predate the wiki integration. After adding the wiki on the same day, `make check`, `make site`, `git diff --check` and an offline HTTP crawl of all 33 HTML pages, their local links and anchors, stylesheets and wiki assets passed.
+Those headless layout checks predate the wiki integration and the move of the Docs guides into the wiki. After both changes on the same day, `make check`, `make site`, `git diff --check`, an offline HTTP crawl of all 34 built HTML pages (the homepage, 24 wiki pages and 9 redirects) with their local links, anchors, stylesheets and wiki assets, and a status check of all 120 external GitHub links in the wiki passed. The 9 retired `/docs/...` addresses redirect to the corresponding wiki pages.
 
 GitHub Pages deploys the `_site/` artifact from the `Deploy website` GitHub Actions workflow. The workflow checks out both submodules, runs `make check` and `make site`, and uploads the result with `actions/deploy-pages`; the repository’s Pages publishing source must be set to GitHub Actions. Merge the changes into `main` to publish them. `.nojekyll` is included in the artifact to serve the static files directly. The repository’s MIT license is in `LICENSE`; the wiki submodule is also MIT-licensed.

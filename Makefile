@@ -8,7 +8,7 @@ site:
 	rm -rf "$(OUT)"
 	mkdir -p "$(OUT)/wiki"
 	cp -R index.html docs assets site.css site.js .nojekyll LICENSE "$(OUT)/"
-	"$(PYTHON)" slopwiki/slopwiki.py wiki/pages --theme wiki/theme -o "$(OUT)/wiki"
+	"$(PYTHON)" slopwiki/slopwiki.py wiki/pages --theme wiki/theme --search full -o "$(OUT)/wiki"
 	rm -f "$(OUT)/wiki/.slopwiki"
 
 check:

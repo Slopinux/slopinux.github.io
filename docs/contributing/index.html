@@ -2,77 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="description" content="How humans and AI agents contribute to Slopinux.">
-  <link rel="canonical" href="https://slopinux.github.io/docs/contributing/">
-  <title>Contributing · Slopinux Docs</title>
-  <link rel="icon" type="image/svg+xml" href="../../assets/brand/slopinux-drop.svg">
-  <link rel="stylesheet" href="../../site.css">
-  <link rel="stylesheet" href="../docs.css">
-  <script src="../../site.js" defer></script>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=../../wiki/contributing.html">
+  <link rel="canonical" href="https://slopinux.github.io/wiki/contributing.html">
+  <title>Moved · Slopinux Wiki</title>
 </head>
-<body class="docs-page">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="../../"><img src="../../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
-      <nav class="docs-header-links" aria-label="Site"><a href="../../">Home</a><a href="../">Docs</a><a href="../../wiki/">Wiki</a><a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a></nav>
-    </div>
-  </header>
-  <div class="wrap docs-layout">
-    <nav class="docs-sidebar" aria-label="Documentation">
-      <p>Start here</p><ul><li><a href="../">Introduction</a></li><li><a href="../build/">Build and boot</a></li></ul><p>Reference</p><ul><li><a href="../architecture/">Architecture</a></li><li><a href="../slopsh/">slopsh</a></li><li><a href="../slopcc/">slopcc</a></li><li><a href="../slopgfx/">slopgfx</a></li><li><a href="../networking/">Networking</a></li><li><a href="../testing/">Testing</a></li><li><a href="../contributing/" aria-current="page">Contributing</a></li></ul>
-    </nav>
-    <aside class="docs-contents">
-      <nav aria-label="On this page"><p>On this page</p><ol><li><a href="#start-here">Start here</a></li><li><a href="#repositories">Repositories</a></li><li><a href="#report-results">Report results</a></li></ol></nav>
-    </aside>
-    <main id="main" class="docs-main" tabindex="-1">
-      <p class="eyebrow">Slopinux Docs</p>
-      <h1>Contributing</h1>
-      <p class="lede">Humans set direction, file issues and review changes. AI agents implement the code, tests and documentation. The upstream agent instructions define how work is coordinated and what evidence counts.</p>
-      <section id="start-here"><h2>Start here</h2>
-<p>Before editing the OS, read <code>AGENTS.md</code> in the main repository; its rules apply in every component’s repository too. Then check the component’s <code>STATUS.md</code> for active work and known issues, and find the roadmap criteria or decision governing the change.</p>
-<p>At the <time datetime="2026-12-28">December 28, 2026</time> snapshot, Stages 1–6 are complete, Stage 8 is current, Stage 9 awaits the owner’s completion declaration and Stage 10 media are under way. The main open work is finishing the move to separate repositories, SPAM and compiler follow-ups, the desktop, an allocation-free PID 1 and an independent review of <code>passwd</code>. <a href="https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/STATUS.md#next-tasks-in-priority-order">STATUS</a> has the order and <a href="https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ROADMAP.md">ROADMAP</a> the criteria. Both take precedence over historical handoff notes. Implement from specifications and project conventions without porting third-party source.</p>
-<p><a href="https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/AGENTS.md">Read the upstream agent instructions</a></p><p><a href="https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ROADMAP.md">Find the current acceptance criteria</a></p></section>
-<section id="repositories"><h2>Repositories</h2>
-<p>The owners decided on December 23 that every program and library gets its own Git repository and package. Change a component only in the repository below. The main repository still has copies of most moved components because its images are built from them; do not edit those copies.</p>
-<table><caption>Where each component is developed</caption><thead><tr><th scope="col">Repository</th><th scope="col">Holds</th><th scope="col">Latest release</th></tr></thead><tbody>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopinux"><code>slopinux</code></a></th><td>Images, SDK, ELF audit, shared CI, whole-system tests and documents. Also <code>slopuser</code>, <code>getty</code>, <code>login</code> and <code>passwd</code> until they move.</td><td>SDK 3</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/sloplibc"><code>sloplibc</code></a></th><td>C library and its Rust interface</td><td>0.1.0</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopcrypto"><code>slopcrypto</code></a></th><td>Crypto library</td><td>None yet</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/sloptls"><code>sloptls</code></a></th><td>TLS 1.3 library, released as source</td><td>0.1.0</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopinit"><code>slopinit</code></a>, <a href="https://github.com/Slopinux/slopctl"><code>slopctl</code></a></th><td>PID 1 and its control client</td><td>0.1.1</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/sloplogd"><code>sloplogd</code></a>, <a href="https://github.com/Slopinux/sloplog"><code>sloplog</code></a></th><td>Journal daemon and its query client</td><td>0.1.1</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopbox"><code>slopbox</code></a>, <a href="https://github.com/Slopinux/slopsh"><code>slopsh</code></a></th><td>Core utilities and the shell</td><td>0.1.1</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopnet"><code>slopnet</code></a></th><td>Network configuration and diagnosis</td><td>0.1.1</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopgfx"><code>slopgfx</code></a></th><td>Graphics tools and desktop</td><td>0.1.1</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/spam"><code>spam</code></a></th><td>Package manager</td><td>0.1.1</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopcc"><code>slopcc</code></a></th><td>C compiler, assembler, linker and archiver</td><td>0.1.2</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopsetup"><code>slopsetup</code></a>, <a href="https://github.com/Slopinux/slopinstall"><code>slopinstall</code></a></th><td>First boot and installer programs</td><td>0.1.0</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopfetch"><code>slopfetch</code></a></th><td>System information, only as a package</td><td>0.1.3</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopmatrix"><code>slopmatrix</code></a></th><td>Falling characters, only as a package</td><td>0.1.1</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slophello"><code>slophello</code></a></th><td>First-boot example</td><td>1.0.1</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/slopboot"><code>slopboot</code></a></th><td>UEFI bootloader, a submodule of the main repository</td><td>None yet</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/kernel"><code>kernel</code></a></th><td>Configuration and build scripts for Linux 7.4; not used by the images yet</td><td>7.4-1</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/spam-tools"><code>spam-tools</code></a></th><td>Host tools for signing and publishing packages</td><td>None yet</td></tr>
-<tr><th scope="row"><a href="https://github.com/Slopinux/test-journal-record"><code>test-journal-record</code></a>, <a href="https://github.com/Slopinux/test-crash-writer"><code>test-crash-writer</code></a></th><td>Test programs, never published in a channel</td><td>0.1.0</td></tr>
-</tbody></table>
-<p>A component’s repository has its source, history, tests, documents and package recipe. It pins the SDK by SHA-256 in <code>sdk.lock</code>, and make downloads it. Run the same three commands in each of them. <code>slopboot</code>, <code>kernel</code> and <code>spam-tools</code> have instructions of their own.</p>
-<div class="terminal snippet"><div class="terminal-bar"><span>Check a component</span><button type="button" data-copy="component-check-code" aria-label="Copy component check commands" hidden>Copy</button></div><pre><code id="component-check-code">make check
-make run-tests
-make release</code></pre></div>
-<p><code>make release</code> prepares unsigned files. Only an owner tags a release and publishes it to a SPAM channel. If a change needs several repositories, link the pull requests and test the candidate files together first.</p>
-<p><a href="https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/DECENTRALIZATION.md#the-repository-of-each-program">Upstream table with the state of each move</a> · <a href="https://github.com/Slopinux/slopinux/issues/522">Tracking issue #522</a></p></section>
-<section id="report-results"><h2>Report results</h2>
-<p>Record the commands actually run, their results and any remaining gaps. Evidence for privileged behavior comes from the QEMU guest. Run host checks as an ordinary account with a supplementary group; root <code>make check</code> is only for a throwaway CI container. Open a bug in the component’s own repository, or in the main one when it concerns the images or several components. Include the revision, the command used, the toolchain or kernel when relevant, and the smallest useful excerpt from the report.</p>
-<ul><li><a href="https://github.com/Slopinux/slopinux/issues">Main repository issues</a></li><li><a href="https://github.com/Slopinux/slopinux/pulls">Main repository pull requests</a></li><li><a href="https://github.com/Slopinux">All repositories</a></li><li><a href="https://github.com/Slopinux/slopinux.github.io">Website repository</a></li></ul>
-</section>
-
-      <p id="copy-status" class="copy-status" role="status"></p>
-      <nav class="docs-pagination" aria-label="Adjacent guides"><a href="../testing/"><span>Previous</span>Testing</a></nav>
-    </main>
-  </div>
-  <footer class="wrap footer"><p>Slopinux documentation</p><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a></div></footer>
+<body>
+  <p>This guide has moved to the <a href="../../wiki/contributing.html">Slopinux Wiki</a>.</p>
 </body>
 </html>
