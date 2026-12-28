@@ -4,7 +4,16 @@ This repository contains the official website for [Slopinux](https://slopinux.gi
 
 ## Local preview
 
-Run `python3 -m http.server 8000` from the repository root and visit <http://localhost:8000/>. The site has no installation or build step. Its content and graphics are served locally. Links to GitHub require connectivity.
+The root site is plain HTML, CSS and JavaScript. The wiki under `/wiki/` is generated from the `wiki` submodule ([Slopinux/slopinux-wiki](https://github.com/Slopinux/slopinux-wiki)) by the `slopwiki` generator, which is a second submodule. After cloning, initialize both and build the deployable tree:
+
+```sh
+git submodule update --init --recursive
+make check
+make site
+python3 -m http.server 8000 --directory _site
+```
+
+Visit <http://localhost:8000/> for the main site and <http://localhost:8000/wiki/> for the wiki. `make site` writes the deployable tree to `_site/`; `make check` validates `site.js` and runs the wiki's deterministic build and link checks. The checks need Python 3.10+, `make` and Node.js; the wiki build itself needs only Python. Links to GitHub require connectivity.
 
 ## Updating the snapshot
 
@@ -22,9 +31,13 @@ Some upstream text was behind the code when checked. The main README still calls
 
 [CI run 52207772163](https://github.com/Slopinux/slopinux/actions/runs/52207772163) at 18a25523 was the last completed run on `main` and passed all five jobs. [Run 52289416972](https://github.com/Slopinux/slopinux/actions/runs/52289416972) for the snapshot was pending when checked. Keep test results tied to their specific revisions. No OS tests were run for this site update.
 
+The wiki and generator are pinned as submodules. Refresh their pointers with `git submodule update --remote wiki slopwiki` when the wiki or generator changes, review the diff and rerun `make check`.
+
 ## Documentation
 
 The guides under `docs/` are plain HTML served from their own URLs. `docs/slopsh/` covers the shell language and current limits; `docs/build/` covers the development images and the disk, installer and Live media; `docs/contributing/` has the table of repositories; `docs/slopcc/` covers the compiler, `cc`, self-hosting checks and package builds; `docs/slopgfx/` covers the graphics image, desktop and its apps, graphical login, scripted controls, KMS/benchmark, host-only labs and limits; `docs/networking/` covers slopnet, the shared resolver and TCP APIs, guest test requirements and open follow-ups. Update guide content alongside changes to the corresponding upstream interfaces or commands. If you add or rename a guide, update the topic navigation and adjacent-guide links in the affected pages. Section IDs power the “On this page” links.
+
+The wiki lives in the `wiki/` submodule and is built into `/wiki/`. Edit its `pages/*.md` files in the [Slopinux/slopinux-wiki](https://github.com/Slopinux/slopinux-wiki) repository and follow its `pages/editing.md` guide. The generated wiki uses relative links, so it works unchanged under the `/wiki/` subpath.
 
 ## Files
 
@@ -32,6 +45,9 @@ The guides under `docs/` are plain HTML served from their own URLs. `docs/slopsh
 - `site.css` contains layout, visual tokens and responsive styles.
 - `site.js` enhances mobile navigation and copy controls.
 - `assets/brand/` contains the official OS logo files from `assets/logo/`. The standalone SVGs have transparent backgrounds for use on the site. `assets/social.png` is the static social card composed using the official drop.
+- `Makefile` checks and builds the deployable `_site/` tree.
+- `wiki/` is the `Slopinux/slopinux-wiki` submodule; `slopwiki/` is the generator submodule used at build time.
+- `.github/workflows/pages.yml` builds `_site/` and deploys it to GitHub Pages.
 
 ## Checks and deployment
 
@@ -39,4 +55,6 @@ Run `node --check site.js` to validate JavaScript syntax. In the local preview, 
 
 On 2026-12-28, headless Chrome checks covered all ten pages at 1440 and 390 px with no horizontal overflow, console errors or page errors. All 20 copy controls passed the text of their block to a stubbed clipboard. The mobile menu’s keyboard controls and focus return, the reduced-motion mascot and the homepage with JavaScript disabled passed. The homepage, build guide and contributing guide were reviewed as screenshots. Local links and anchors, and the paths and anchors of all pinned links, were checked against the website and the source trees, and the other links returned 200. `node --check site.js` and `git diff --check` passed.
 
-GitHub Pages is configured to deploy from the root of `main` in this website repository. Merge the changes into `main` to publish them. `.nojekyll` serves the static files directly. The repository’s MIT license is in `LICENSE`.
+Those headless layout checks predate the wiki integration. After adding the wiki on the same day, `make check`, `make site`, `git diff --check` and an offline HTTP crawl of all 33 HTML pages, their local links and anchors, stylesheets and wiki assets passed.
+
+GitHub Pages deploys the `_site/` artifact from the `Deploy website` GitHub Actions workflow. The workflow checks out both submodules, runs `make check` and `make site`, and uploads the result with `actions/deploy-pages`; the repository’s Pages publishing source must be set to GitHub Actions. Merge the changes into `main` to publish them. `.nojekyll` is included in the artifact to serve the static files directly. The repository’s MIT license is in `LICENSE`; the wiki submodule is also MIT-licensed.

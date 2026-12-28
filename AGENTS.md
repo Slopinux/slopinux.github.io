@@ -5,5 +5,5 @@
 - Use upstream STATUS and ROADMAP as the authority for project state. Record the snapshot date. Preserve distinctions between implemented, tested, complete and planned work, including open review follow-ups.
 - Verify build commands against upstream README and Makefile. Keep privileged Slopinux tools inside QEMU. Label illustrative output and link to evidence for claims about tests.
 - Keep the content in semantic HTML and use JavaScript as progressive enhancement. Preserve keyboard access, visible focus, contrast and the static mascot for reduced motion.
-- Host the official artwork locally. Keep the site buildless for GitHub Pages and preserve the MIT license.
-- Preview changes at desktop and mobile sizes. Check links, keyboard controls, clipboard behavior and console errors. Report checks actually performed.
+- Host the official artwork locally. Keep the root site static and deployable to GitHub Pages, and preserve the MIT license. The wiki is generated from the pinned `wiki` and `slopwiki` submodules into `/wiki/`; keep its links relative.
+- Run `make check` and `make site`, then preview the `_site/` tree at desktop and mobile sizes. Check links, keyboard controls, clipboard behavior and console errors. Report checks actually performed.

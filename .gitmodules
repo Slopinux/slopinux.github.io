@@ -1,0 +1,6 @@
+[submodule "wiki"]
+	path = wiki
+	url = https://github.com/Slopinux/slopinux-wiki.git
+[submodule "slopwiki"]
+	path = slopwiki
+	url = https://github.com/Slopinux/slopwiki.git
