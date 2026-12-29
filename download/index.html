@@ -43,32 +43,38 @@
     <section class="section surface" aria-labelledby="start">
       <div class="wrap split">
         <div><p class="eyebrow">First steps</p><h2 id="start">Start them in QEMU</h2>
-        <p>This needs QEMU for x86-64 and the UEFI firmware OVMF. Its file has another place on some distributions. With <code>-enable-kvm</code> everything is much faster, if your computer has it.</p>
+        <p>Run the commands in the folder with the downloaded files. They stop if a checksum is wrong, and the installer gets a disk file in a new folder. This needs QEMU for x86-64 and the UEFI firmware OVMF, whose file has another place on some distributions. With <code>-enable-kvm</code> everything is much faster, if your computer has it.</p>
         <p>In the boot menu of Live press <kbd>G</kbd> for the desktop or <kbd>T</kbd> for the text console. <code>slopctl poweroff</code> ends the session.</p>
-        <p>The installer asks before it writes: type <code>INSTALL vda</code>. When it says that Slopinux is installed and verified, start the disk without the ISO. Then choose a user name and the passwords. Never give it a disk of your computer.</p>
+        <p>The installer asks before it writes: type <code>INSTALL vda</code>. When it says that Slopinux is installed and verified, start the disk without the ISO, in the same terminal. Then choose a user name and the passwords. Never give it a disk of your computer.</p>
         <p>On the installed system <code>slopnet dhcp eth0 &amp;</code> starts the network. The official channel is added with <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/811cf363fd4853a4036fd1ee9d8fdf92c8d61ae0/docs/stage10/README.md#the-installed-disk">two commands</a>. The system has no certificates yet, so <code>spam repo add</code> also needs a CA file from you (<code>--ca FILE</code>).</p></div>
         <div class="snippets">
           <div class="terminal snippet">
-            <div class="terminal-bar"><span>Check the files</span><button type="button" data-copy="check-code" aria-label="Copy checksum commands" hidden>Copy</button></div>
-            <pre><code id="check-code">curl -O https://slopinux.github.io/download/SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS</code></pre>
+            <div class="terminal-bar"><span>Get the checksums</span><button type="button" data-copy="check-code" aria-label="Copy checksum command" hidden>Copy</button></div>
+            <pre><code id="check-code">curl -fO https://slopinux.github.io/download/SHA256SUMS</code></pre>
           </div>
           <div class="terminal snippet">
             <div class="terminal-bar"><span>Live</span><button type="button" data-copy="live-code" aria-label="Copy Live command" hidden>Copy</button></div>
-            <pre><code id="live-code">qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
-    -nic none -cdrom slopinux-live.iso</code></pre>
+            <pre><code id="live-code">grep ' slopinux-live.iso$' SHA256SUMS | sha256sum --check &amp;&amp;
+    qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
+        -nic none -cdrom slopinux-live.iso</code></pre>
           </div>
           <div class="terminal snippet">
-            <div class="terminal-bar"><span>Install, then start the disk</span><button type="button" data-copy="install-code" aria-label="Copy installation commands" hidden>Copy</button></div>
-            <pre><code id="install-code">truncate -s 2G disk.img
+            <div class="terminal-bar"><span>Install</span><button type="button" data-copy="install-code" aria-label="Copy installation commands" hidden>Copy</button></div>
+            <pre><code id="install-code">grep ' slopinux.iso$' SHA256SUMS | sha256sum --check &amp;&amp;
+    dir=$(mktemp -d "$PWD/slopinux-vm.XXXXXXXX") &amp;&amp;
+    truncate -s 2G "$dir/disk.img" &amp;&amp;
+    vm=$dir iso=$PWD/slopinux.iso
 boot() {
     qemu-system-x86_64 -m 1536 -bios /usr/share/edk2/x64/OVMF.4m.fd \
         -display none -serial stdio -monitor none \
         -nic user,model=virtio-net-pci \
-        -drive file=disk.img,format=raw,if=virtio "$@"
+        -drive "file=${vm:?}/disk.img,format=raw,if=virtio" "$@"
 }
-boot -cdrom slopinux.iso -boot order=d,strict=on
-boot</code></pre>
+boot -cdrom "${iso:?}" -boot order=d,strict=on</code></pre>
+          </div>
+          <div class="terminal snippet">
+            <div class="terminal-bar"><span>Start the installed disk</span><button type="button" data-copy="disk-code" aria-label="Copy command for the installed disk" hidden>Copy</button></div>
+            <pre><code id="disk-code">boot</code></pre>
           </div>
           <p id="copy-status" class="copy-status" role="status"></p>
         </div>

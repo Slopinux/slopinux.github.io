@@ -21,6 +21,7 @@ site:
 check:
 	"$(NODE)" --check site.js
 	"$(PYTHON)" tests/check_images.py
+	"$(PYTHON)" -B tests/check_examples.py
 	$(MAKE) -C wiki check
 
 clean:
