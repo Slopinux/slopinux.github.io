@@ -57,8 +57,12 @@ cd slopinux
 git fetch --quiet --depth 1 https://github.com/Slopinux/slopinux.git "$COMMIT"
 git checkout --quiet --detach FETCH_HEAD
 git submodule update --quiet --init --depth 1 -- slopboot
-make -j"$(nproc)" SPAM_REPO=https://spam.piwo.ovh/core SPAM_CA=/etc/ssl/certs/ca-certificates.crt \
-    SPAM_METADATA=packages/medium.tar locked-images
+for pause in 30 60 0; do  # the server of the packages does not always answer
+    make -j"$(nproc)" SPAM_REPO=https://spam.piwo.ovh/core SPAM_CA=/etc/ssl/certs/ca-certificates.crt \
+        SPAM_METADATA=packages/medium.tar locked-images && exit
+    sleep "$pause"
+done
+exit 1
 SLOP
 cp slopinux/build/locked/slopinux*.iso* /out/
 chown "$OWNER" /out/*
