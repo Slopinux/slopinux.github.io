@@ -25,13 +25,25 @@ Visit <http://localhost:8000/> for the main site and <http://localhost:8000/wiki
 
 Use the evidence recorded for each component. A directory can establish a source link; status badges require documented evidence. Pin links to files by commit, in the repository that owns the file. The repository table in `wiki/pages/contributing.md` lists the latest release of each component.
 
-The 2026-12-28 snapshot tracks the main repository at [22baa53b](https://github.com/Slopinux/slopinux/commit/22baa53b98cebef6de4372f36e2e04b10abc8808) and the `main` branch of each component’s repository on that day. Stages 1–6 are complete. Stage 9 networking is implemented and tested, with the owner’s completion declaration pending. Stage 7 is deferred; audit issues #131–#143 and policy issues #115–#119 are closed. Stage 8 is current: SPAM items #1–#13 and compiler items 14a–14n are merged, and 14k–14n await owner acceptance. The Stage 10 disk, installer and Live media are system-tested in QEMU. There is no image release.
+The 2026-12-28 snapshot tracks the main repository at [22baa53b](https://github.com/Slopinux/slopinux/commit/22baa53b98cebef6de4372f36e2e04b10abc8808) and the `main` branch of each component’s repository on that day. Stages 1–6 are complete. Stage 9 networking is implemented and tested, with the owner’s completion declaration pending. Stage 7 is deferred; audit issues #131–#143 and policy issues #115–#119 are closed. Stage 8 is current: SPAM items #1–#13 and compiler items 14a–14n are merged, and 14k–14n await owner acceptance. The Stage 10 disk, installer and Live media are system-tested in QEMU. The first public ISOs followed on 2026-12-29 ([below](#the-isos)); the rest of the snapshot is still that of December 28.
 
 Some upstream text was behind the code when checked. The main README still calls package repositories later work, and SPAM’s `STATUS.md` still lists `install --build NAME` and HTTPS recipe sources as missing, although SPAM’s README documents both and its source accepts the options. Several documents say that the kernel has no release, but [v7.4-1](https://github.com/Slopinux/kernel/releases/tag/v7.4-1) was published on 2026-12-28. The site follows the code and the release pages in these cases.
 
 [CI run 52207772163](https://github.com/Slopinux/slopinux/actions/runs/52207772163) at 18a25523 was the last completed run on `main` and passed all five jobs. [Run 52289416972](https://github.com/Slopinux/slopinux/actions/runs/52289416972) for the snapshot was pending when checked. Keep test results tied to their specific revisions. No OS tests were run for this site update.
 
 The wiki and generator are pinned as submodules. Refresh their pointers with `git submodule update --remote wiki slopwiki` when the wiki or generator changes, review the diff and rerun `make check`.
+
+## The ISOs
+
+`/download/` offers the Live ISO and the installer ISO of the main repository ([D-289](https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md)). They are not in this repository. `images.lock` names the commit of the main repository that they are built from and the SHA-256 of each file, and the CI runs `make images` (`scripts/images.sh`):
+
+1. If the website has these files already, it takes them from there.
+2. Otherwise it builds them in a container, from the packages, the kernel and the loader that the locks at that commit name. This needs about a minute, `spam.piwo.ovh` and the Arch Linux Archive.
+3. Any file with another SHA-256 stops the CI, and the website stays as it was.
+
+So a pin may only have the SHA-256 of images that were tested. The same command works on a computer with Docker. `make site` also works without the ISOs; the links to them then lead nowhere.
+
+The installer expires 31 days after the server signed its metadata, the present one on 2027-01-29. For a new one, after new locks were merged in the main repository: change the commit and the SHA-256 in `images.lock`, and the same values, the date and the links in `download/index.html`. `make check` compares the two. `download/GPL-2.0.txt` is the licence of the kernel in the ISOs, unchanged from the kernel's release. When the kernel changes, change its version and address on the page too.
 
 ## Documentation
 
@@ -42,6 +54,7 @@ Edit the wiki’s `pages/*.md` files in the [Slopinux/slopinux-wiki](https://git
 ## Files
 
 - `index.html` contains the content and semantic markup, including the project snapshot.
+- `download/` contains the download page and the licence of the kernel; `images.lock` and `scripts/images.sh` get the ISOs.
 - `site.css` contains layout, visual tokens and responsive styles.
 - `site.js` enhances mobile navigation and copy controls.
 - `assets/brand/` contains the official OS logo files from `assets/logo/`. The standalone SVGs have transparent backgrounds for use on the site. `assets/social.png` is the static social card composed using the official drop.
@@ -58,4 +71,4 @@ On 2026-12-28, headless Chrome checks covered all ten pages at 1440 and 390 px w
 
 Those headless layout checks predate the wiki integration and the move of the Docs guides into the wiki. After both changes on the same day, `make check`, `make site`, `git diff --check`, an offline HTTP crawl of all 34 built HTML pages (the homepage, 24 wiki pages and 9 redirects) with their local links, anchors, stylesheets and wiki assets, and a status check of all 120 external GitHub links in the wiki passed. The 9 retired `/docs/...` addresses redirect to the corresponding wiki pages.
 
-GitHub Pages deploys the `_site/` artifact from the `Deploy website` GitHub Actions workflow. The workflow checks out both submodules, runs `make check` and `make site`, and uploads the result with `actions/deploy-pages`; the repository’s Pages publishing source must be set to GitHub Actions. Merge the changes into `main` to publish them. `.nojekyll` is included in the artifact to serve the static files directly. The repository’s MIT license is in `LICENSE`; the wiki submodule is also MIT-licensed.
+A pull request runs the same checks and builds without a deployment. GitHub Pages deploys the `_site/` artifact from the `Deploy website` GitHub Actions workflow. The workflow checks out both submodules, runs `make check`, `make images` and `make site`, and uploads the result with `actions/deploy-pages`; the repository’s Pages publishing source must be set to GitHub Actions. Merge the changes into `main` to publish them. `.nojekyll` is included in the artifact to serve the static files directly. The repository’s MIT license is in `LICENSE`; the wiki submodule is also MIT-licensed.
