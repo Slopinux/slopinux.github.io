@@ -165,7 +165,9 @@
     </section>
 
     <section class="section wrap split" id="getting-started">
-      <div><p class="eyebrow">Getting started</p><h2>Build from source</h2>
+      <div><p class="eyebrow">Getting started</p><h2>Try it, or build it</h2>
+      <p><strong>To try Slopinux</strong> you need no tools but QEMU: <a class="text-link" href="download/">download an ISO</a>. Live starts a desktop from memory, and the installer makes a system that you can keep and update. The <a class="text-link" href="wiki/first-day.html">First day</a> says what to do then.</p>
+      <h3>Build from source</h3>
       <p>Use an x86_64 Linux host with Git, GCC and GNU binutils, GNU make, Python 3, curl, QEMU (<code>qemu-system-x86_64</code>), <code>cpio</code>, e2fsprogs (<code>mke2fs</code>, <code>debugfs</code>), <code>fakeroot</code>, common shell utilities, the OpenSSL command-line tool, and stable Rust 1.96.0 or newer with matching Clippy and <code>core</code>/<code>alloc</code>/<code>compiler_builtins</code>. The build calls <code>rustc</code> directly without Cargo and audits every runtime binary with the ELF audit before it boots. The first <code>make check</code> or <code>make run-tests</code> needs the network once, to download the pinned <code>slopcc</code> release.</p>
       <p>Use a readable Linux kernel image with initramfs and serial console support. Network and graphics images also need the matching module tree; Python 3.14’s <code>compression.zstd</code> is needed for <code>.ko.zst</code> modules. The default kernel path is <code>/boot/vmlinuz-linux-zen</code>; use <code>KERNEL=</code> if yours is elsewhere. Optional Wayland/X11 host libraries are needed only for the host graphics labs.</p>
       <p class="callout">Slopinux is experimental. Boot it in QEMU and keep PID 1, the shell and the privileged system tools inside the guest. Run host checks as an ordinary user; root <code>make check</code> is only for a throwaway CI container.</p>

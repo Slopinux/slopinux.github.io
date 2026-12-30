@@ -12,10 +12,16 @@ import examples
 class DownloadPage(examples.Examples):
     def test_commands(self):
         page = ROOT / "download/index.html"
-        sums, live, install, disk = examples.by_id(page, "check-code", "live-code", "install-code", "disk-code")
+        sums, live, install, disk, later = examples.by_id(
+            page, "check-code", "live-code", "install-code", "disk-code", "later-code")
         self.downloaded(f"{sums}\n{live}\n", "slopinux-live.iso")
         self.downloaded(f"{sums}\n{install}\n{disk}\n", "slopinux.iso", starts=2)
         self.assertEqual(self.paste(f"{install}\n{disk}\n", mktemp="yes"), [])
+        # On another day, in a terminal that knows neither boot nor vm.
+        starts = self.paste(f"{sums}\n{install}\nunset -f boot; unset vm\n{later}\n")
+        self.assertEqual(len(starts), 2)
+        self.assertRegex(starts[1], r"file=\S+/slopinux-vm\.\w+/disk\.img,")
+        self.assertEqual(self.paste(f"{later}\n"), [])
 
 
 if __name__ == "__main__":
