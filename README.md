@@ -25,7 +25,7 @@ Visit <http://localhost:8000/> for the main site and <http://localhost:8000/wiki
 
 Use the evidence recorded for each component. A directory can establish a source link; status badges require documented evidence. Pin links to files by commit, in the repository that owns the file. The repository table in `wiki/pages/contributing.md` lists the latest release of each component.
 
-The 2026-12-31 snapshot tracks the main repository at [cd5a6228](https://github.com/Slopinux/slopinux/commit/cd5a6228f483db37f6d2347c526e3d2f17ca8bc5) and the `main` branch of each component’s repository on that day. Stages 1–6 are complete. Stage 9 networking is implemented and tested, with the owner’s completion declaration pending. Stage 7 is deferred; audit issues #131–#143 and policy issues #115–#119 are closed. Stage 8 is current: SPAM items #1–#13 and compiler items 14a–14n are merged, and 14k–14n await owner acceptance. The Stage 10 disk, installer and Live media are system-tested in QEMU. The first public ISOs are [below](#the-isos).
+The 2026-12-31 snapshot tracks the main repository at [f4ef1051](https://github.com/Slopinux/slopinux/commit/f4ef1051269988992281dda275980b147d96f2c4) and the `main` branch of each component’s repository on that day. Stages 1–6 are complete. Stage 9 networking is implemented and tested, with the owner’s completion declaration pending. Stage 7 is deferred; audit issues #131–#143 and policy issues #115–#119 are closed. Stage 8 is current: SPAM items #1–#13 and compiler items 14a–14n are merged, and 14k–14n await owner acceptance. The Stage 10 disk, installer and Live media are system-tested in QEMU. The first public ISOs are [below](#the-isos).
 
 Some upstream text was behind the code when checked. The main README still calls package repositories later work, and SPAM’s `STATUS.md` still lists `install --build NAME` and HTTPS recipe sources as missing, although SPAM’s README documents both and its source accepts the options. The site follows the code and the release pages in these cases.
 
@@ -43,7 +43,7 @@ The wiki and generator are pinned as submodules. Refresh their pointers with `gi
 
 So a pin may only have the SHA-256 of images that were tested. The same command works on a computer with Docker. `make site` also works without the ISOs; the links to them then lead nowhere.
 
-The installer expires 31 days after the server signed its metadata, the present one on 2027-01-31. For a new one, after new locks were merged in the main repository: change the commit and the SHA-256 in `images.lock`, and the same values, the date and the links in `download/index.html`. `make check` compares the two. `download/GPL-2.0.txt` is the licence of the kernel in the ISOs, unchanged from the kernel's release. When the kernel changes, change its version and address on the page too.
+The installer expires 31 days after the server signed its metadata, the present one on 2027-01-31 at 12:36 UTC. For a new one, after new locks were merged in the main repository: change the commit and the SHA-256 in `images.lock`, and the same values, the date and the links in `download/index.html`. `make check` compares the two. `download/GPL-2.0.txt` is the licence of the kernel in the ISOs, unchanged from the kernel's release. When the kernel changes, change its version and address on the page too.
 
 ## Documentation
 

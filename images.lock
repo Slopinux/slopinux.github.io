@@ -1,6 +1,6 @@
 # The ISOs that this website offers (Slopinux/slopinux, D-289). scripts/images.sh gets or builds exactly these.
 # A new installer is needed each month: README.md, "The ISOs".
-commit cd5a6228f483db37f6d2347c526e3d2f17ca8bc5
+commit f4ef1051269988992281dda275980b147d96f2c4
 810b49fb86f6c27a09d2a166b083e1484861bfe9bbb94febce8c6c5238484905  slopinux.iso
 152d47e0590339a6e89ff2470eedf7285fe6655c2ad009c62e2a72a035a249eb  slopinux.iso.report
 5312fd4914ec19e79263eea1794897fda196130e9da5f72c558b62f27f16d6e6  slopinux.iso.disk.report
