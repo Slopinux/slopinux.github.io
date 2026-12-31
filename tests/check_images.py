@@ -25,6 +25,11 @@ shown = re.findall(r'<code class="sum">(\w+)</code>', page)
 if shown != [sums.get("slopinux-live.iso"), sums.get("slopinux.iso")]:
     problems.append("the page does not show the SHA-256 of the Live ISO and then of the installer")
 problems += [f"the page has no link to {name}" for name in sorted(FILES) if f'href="{name}"' not in page]
+# The licences of what is in the ISOs (Slopinux/slopinux#641).
+problems += [f"the page has no link to {path.name}" for path in sorted((ROOT / "download").glob("*.txt"))
+             if f'href="{path.name}"' not in page]
+problems += [f"there is no download/{name}" for name in ("GPL-2.0.txt", "MIT-slopinux.txt", "MIT-rust.txt", "Unicode-3.0.txt")
+             if not (ROOT / "download" / name).is_file()]
 if problems:
     sys.exit("\n".join(f"check_images: {problem}" for problem in problems))
 print("check_images: PASS")

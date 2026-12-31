@@ -43,7 +43,7 @@ The wiki and generator are pinned as submodules. Refresh their pointers with `gi
 
 So a pin may only have the SHA-256 of images that were tested. The same command works on a computer with Docker. `make site` also works without the ISOs; the links to them then lead nowhere.
 
-The installer expires 31 days after the server signed its metadata, the present one on 2027-01-31 at 12:36 UTC. For a new one, after new locks were merged in the main repository: change the commit and the SHA-256 in `images.lock`, and the same values, the date and the links in `download/index.html`. `make check` compares the two. `download/GPL-2.0.txt` is the licence of the kernel in the ISOs, unchanged from the kernel's release. When the kernel changes, change its version and address on the page too.
+The installer expires 31 days after the server signed its metadata, the present one on 2027-01-31 at 12:36 UTC. For a new one, after new locks were merged in the main repository: change the commit and the SHA-256 in `images.lock`, and the same values, the date and the links in `download/index.html`. `make check` compares the two. `download/GPL-2.0.txt` is the licence of the kernel in the ISOs, unchanged from the kernel's release. When the kernel changes, change its version and address on the page too. `MIT-slopinux.txt`, `MIT-rust.txt` and `Unicode-3.0.txt` are the licences of the rest (Slopinux/slopinux#641). `strings` shows the version of Rust in the program `spam`; when it changes, compare the two texts with those of the new version.
 
 ## Documentation
 
@@ -54,7 +54,7 @@ Edit the wiki’s `pages/*.md` files in the [Slopinux/slopinux-wiki](https://git
 ## Files
 
 - `index.html` contains the content and semantic markup, including the project snapshot.
-- `download/` contains the download page and the licence of the kernel; `images.lock` and `scripts/images.sh` get the ISOs.
+- `download/` contains the download page and the licences of what is in the ISOs; `images.lock` and `scripts/images.sh` get the ISOs.
 - `site.css` contains layout, visual tokens and responsive styles.
 - `site.js` enhances mobile navigation and copy controls.
 - `assets/brand/` contains the official OS logo files from `assets/logo/`. The standalone SVGs have transparent backgrounds for use on the site. `assets/social.png` is the static social card composed using the official drop.
