@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111214">
+  <title>Download Slopinux — Live and installer ISO</title>
+  <meta name="description" content="The Slopinux Live ISO and installer ISO for x86-64 virtual machines with UEFI, with checksums, start commands and the source of the kernel.">
+  <link rel="canonical" href="https://slopinux.github.io/download/">
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/slopinux-drop.svg">
+  <link rel="stylesheet" href="../site.css">
+  <script src="../site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a>
+      <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>Menu</button>
+      <nav id="primary-nav" aria-label="Primary">
+        <a href="../#about">About</a>
+        <a href="../#components">Components</a>
+        <a href="../#roadmap">Roadmap</a>
+        <a href="../#getting-started">Getting started</a>
+        <a href="./" aria-current="page">Download</a>
+        <a href="../wiki/">Wiki</a>
+        <a class="nav-github" href="https://github.com/Slopinux/slopinux">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section wrap" aria-labelledby="headline">
+      <div class="section-head"><p class="eyebrow">Download · <time datetime="2026-12-31">Dec 31, 2026</time></p><h1 id="headline">Try Slopinux.</h1><p>Two ISO files for x86-64 machines with UEFI. Both are built from the signed packages of the channel <code>core</code> and the project’s own build of Linux 7.4.</p></div>
+      <p class="callout">Slopinux is experimental. These images have been tested only in QEMU, never on real hardware. Use a virtual machine with <strong>UEFI and without Secure Boot</strong>, an <strong>empty disk</strong> of at least 512 MiB, and at least 384 MiB of memory for the installer. <a class="text-link" href="../wiki/hardware.html">Which computers and cards work</a></p>
+      <ul class="component-list">
+        <li><h2>Live</h2><p>Starts from the ISO and runs in memory, with a text console or the experimental desktop. It installs nothing. Whoever sits at it is <code>root</code> without a password.</p><p><a class="button primary" href="slopinux-live.iso" download>Download slopinux-live.iso (64 MiB)</a></p><p>SHA-256 <code class="sum">7e0e19b9a2991ac49b44b45cdeb9ffcb19bcc519250205210a32f395cff3742b</code></p></li>
+        <li><h2>Installer</h2><p>Installs a system with SPAM packages on an empty disk, in text mode. It <strong>installs until <time datetime="2027-01-31T12:36Z">January 31, 2027, 12:36 UTC</time></strong> and refuses after that, because its signed package list expires. A newer one takes its place here.</p><p><a class="button primary" href="slopinux.iso" download>Download slopinux.iso (64 MiB)</a></p><p>SHA-256 <code class="sum">810b49fb86f6c27a09d2a166b083e1484861bfe9bbb94febce8c6c5238484905</code></p></li>
+      </ul>
+    </section>
+
+    <section class="section surface" aria-labelledby="start">
+      <div class="wrap split">
+        <div><p class="eyebrow">First steps</p><h2 id="start">Start them in QEMU</h2>
+        <p>Run the commands in the folder with the downloaded files. They stop if a checksum is wrong, and the installer gets a disk file in a new folder. This needs QEMU for x86-64 and the UEFI firmware OVMF, whose file has another place on some distributions. With <code>-enable-kvm</code> everything is much faster, if your computer has it.</p>
+        <p>In the boot menu of Live press <kbd>G</kbd> for the desktop or <kbd>T</kbd> for the text console. To end the session, choose Exit desktop in the menu Apps and type <code>slopctl poweroff</code> in the text console. A terminal in the desktop is not <code>root</code>, so it cannot do this.</p>
+        <p>The installer and the installed system use the screen and the serial console, which the commands here put into your terminal. Press <kbd>Enter</kbd> where you want to go on. The installer asks before it writes: type <code>INSTALL vda</code>. When it says that Slopinux is installed and verified, press <kbd>Enter</kbd> to switch the machine off, and start the disk without the ISO, in the same terminal. Then press <kbd>Enter</kbd> again, and choose a user name and the passwords. Never give it a disk of your computer.</p>
+        <p>The installed system gets its network address by itself. At the first connection it adds the official channel <code>core</code> for the whole system, so <code>spam update</code> and then <code>spam upgrade</code>, both as <code>root</code>, bring the updates. Log in as <code>root</code> to switch the machine off too, with <code>slopctl poweroff</code>. Other users have a list of their own, which is empty at first. <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/f4ef1051269988992281dda275980b147d96f2c4/docs/stage10/README.md#the-installed-disk">What is where on the disk</a></p>
+        <p><code>boot</code> is known only in the terminal where you have pasted it. On another day open a terminal in the folder with the ISO and use the last box: it starts the newest machine there. The <a class="text-link" href="../wiki/first-day.html">First day</a> in the wiki goes on from there: files, users, programs and the clock.</p></div>
+        <div class="snippets">
+          <div class="terminal snippet">
+            <div class="terminal-bar"><span>Get the checksums</span><button type="button" data-copy="check-code" aria-label="Copy checksum command" hidden>Copy</button></div>
+            <pre><code id="check-code">curl -fO https://slopinux.github.io/download/SHA256SUMS</code></pre>
+          </div>
+          <div class="terminal snippet">
+            <div class="terminal-bar"><span>Live</span><button type="button" data-copy="live-code" aria-label="Copy Live command" hidden>Copy</button></div>
+            <pre><code id="live-code">grep ' slopinux-live.iso$' SHA256SUMS | sha256sum --check &amp;&amp;
+    qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
+        -nic none -cdrom slopinux-live.iso</code></pre>
+          </div>
+          <div class="terminal snippet">
+            <div class="terminal-bar"><span>Install</span><button type="button" data-copy="install-code" aria-label="Copy installation commands" hidden>Copy</button></div>
+            <pre><code id="install-code">unset vm
+boot() {
+    qemu-system-x86_64 -m 1536 -bios /usr/share/edk2/x64/OVMF.4m.fd \
+        -display none -serial stdio -monitor none \
+        -nic user,model=virtio-net-pci \
+        -drive "file=${vm:?}/disk.img,format=raw,if=virtio" "$@"
+}
+if grep ' slopinux.iso$' SHA256SUMS | sha256sum --check &amp;&amp;
+    dir=$(mktemp -d "$PWD/slopinux-vm.XXXXXXXX") &amp;&amp;
+    truncate -s 2G "$dir/disk.img"
+then
+    vm=$dir
+    boot -drive "file=$PWD/slopinux.iso,media=cdrom,if=none,id=iso" \
+        -device ide-cd,drive=iso,bootindex=0
+fi</code></pre>
+          </div>
+          <div class="terminal snippet">
+            <div class="terminal-bar"><span>Start the installed disk</span><button type="button" data-copy="disk-code" aria-label="Copy command for the installed disk" hidden>Copy</button></div>
+            <pre><code id="disk-code">boot</code></pre>
+          </div>
+          <div class="terminal snippet">
+            <div class="terminal-bar"><span>Start it again another day</span><button type="button" data-copy="later-code" aria-label="Copy command to start the machine another day" hidden>Copy</button></div>
+            <pre><code id="later-code">vm=$(ls -dt "$PWD"/slopinux-vm.* | head -n 1)
+qemu-system-x86_64 -m 1536 -bios /usr/share/edk2/x64/OVMF.4m.fd \
+    -display none -serial stdio -monitor none \
+    -nic user,model=virtio-net-pci \
+    -drive "file=${vm:?}/disk.img,format=raw,if=virtio"</code></pre>
+          </div>
+          <p id="copy-status" class="copy-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap split" aria-labelledby="origin">
+      <div><p class="eyebrow">Origin</p><h2 id="origin">What is in them</h2></div>
+      <div class="prose">
+        <p>Every input is named in a lock file: <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/f4ef1051269988992281dda275980b147d96f2c4/packages/live.lock">live.lock</a> and <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/f4ef1051269988992281dda275980b147d96f2c4/packages/installer.lock">installer.lock</a> have the SHA-256 of each package, the kernel, the loader and the scripts. The images come out the same on every build, so you can <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/f4ef1051269988992281dda275980b147d96f2c4/docs/DECENTRALIZATION.md#the-first-released-images">build them yourself</a> and compare.</p>
+        <p>This website’s CI does exactly that. It publishes the ISOs only if they have the SHA-256 in <a class="text-link" href="https://github.com/Slopinux/slopinux.github.io/blob/main/images.lock">images.lock</a>, which are those of the files that were tested in QEMU. The ISOs themselves are not signed.</p>
+        <p>A report lists every file in each image and the package it came from: <a class="text-link" href="slopinux-live.iso.report">Live</a>, <a class="text-link" href="slopinux.iso.report">installer</a> and <a class="text-link" href="slopinux.iso.disk.report">the disk that it installs</a>.</p>
+        <h3 id="kernel">The Linux kernel and its source</h3>
+        <p>Both ISOs contain Linux 7.4, which is under the <a class="text-link" href="GPL-2.0.txt">GNU General Public License, version 2</a>. Its complete source <code>linux-7.4.tar.xz</code>, the configuration and the build scripts are on the <a class="text-link" href="https://github.com/Slopinux/kernel/releases/tag/v7.4-2">release page of the kernel</a>. The licence and this address are also in every image, in <code>licenses/linux/</code> on the boot partition. The rest of Slopinux is under the <a class="text-link" href="https://github.com/Slopinux/slopinux/blob/f4ef1051269988992281dda275980b147d96f2c4/LICENSE">MIT license</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <div><a class="brand" href="../"><img src="../assets/brand/slopinux-drop.svg" alt="" width="34" height="34">slopinux<span>_</span></a><p>An experimental Linux distribution with an AI-written userspace.</p></div>
+    <div><div class="footer-links"><a href="https://github.com/Slopinux/slopinux">OS source</a><a href="https://github.com/Slopinux/slopinux.github.io">Website source</a><a href="https://github.com/Slopinux/slopinux.github.io/blob/main/LICENSE">MIT license</a></div><p>This website was written by AI.</p></div>
+  </footer>
+</body>
+</html>

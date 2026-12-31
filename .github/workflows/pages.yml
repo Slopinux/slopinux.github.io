@@ -3,6 +3,7 @@ name: Deploy website
 on:
   push:
     branches: [main]
+  pull_request:  # builds and checks everything, but does not deploy
   workflow_dispatch:
 
 permissions:
@@ -11,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -36,18 +37,26 @@ jobs:
       - name: Check site and wiki
         run: make check
 
+      # The ISOs of images.lock: those that the website has already or, for a new lock, built here from the
+      # packages that Slopinux/slopinux locks. Files with another SHA-256 are never published.
+      - name: Get or build the ISOs
+        run: make images
+
       - name: Build deployable site
         run: make site
 
       - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
