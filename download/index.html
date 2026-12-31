@@ -61,18 +61,21 @@
           </div>
           <div class="terminal snippet">
             <div class="terminal-bar"><span>Install</span><button type="button" data-copy="install-code" aria-label="Copy installation commands" hidden>Copy</button></div>
-            <pre><code id="install-code">grep ' slopinux.iso$' SHA256SUMS | sha256sum --check &amp;&amp;
-    dir=$(mktemp -d "$PWD/slopinux-vm.XXXXXXXX") &amp;&amp;
-    truncate -s 2G "$dir/disk.img" &amp;&amp;
-    vm=$dir iso=$PWD/slopinux.iso
+            <pre><code id="install-code">unset vm
 boot() {
     qemu-system-x86_64 -m 1536 -bios /usr/share/edk2/x64/OVMF.4m.fd \
         -display none -serial stdio -monitor none \
         -nic user,model=virtio-net-pci \
         -drive "file=${vm:?}/disk.img,format=raw,if=virtio" "$@"
 }
-boot -drive "file=${iso:?},media=cdrom,if=none,id=iso" \
-    -device ide-cd,drive=iso,bootindex=0</code></pre>
+if grep ' slopinux.iso$' SHA256SUMS | sha256sum --check &amp;&amp;
+    dir=$(mktemp -d "$PWD/slopinux-vm.XXXXXXXX") &amp;&amp;
+    truncate -s 2G "$dir/disk.img"
+then
+    vm=$dir
+    boot -drive "file=$PWD/slopinux.iso,media=cdrom,if=none,id=iso" \
+        -device ide-cd,drive=iso,bootindex=0
+fi</code></pre>
           </div>
           <div class="terminal snippet">
             <div class="terminal-bar"><span>Start the installed disk</span><button type="button" data-copy="disk-code" aria-label="Copy command for the installed disk" hidden>Copy</button></div>
