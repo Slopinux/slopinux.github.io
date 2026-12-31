@@ -1,8 +1,8 @@
 # The ISOs that this website offers (Slopinux/slopinux, D-289). scripts/images.sh gets or builds exactly these.
 # A new installer is needed each month: README.md, "The ISOs".
-commit f4ef1051269988992281dda275980b147d96f2c4
-810b49fb86f6c27a09d2a166b083e1484861bfe9bbb94febce8c6c5238484905  slopinux.iso
-152d47e0590339a6e89ff2470eedf7285fe6655c2ad009c62e2a72a035a249eb  slopinux.iso.report
-5312fd4914ec19e79263eea1794897fda196130e9da5f72c558b62f27f16d6e6  slopinux.iso.disk.report
-7e0e19b9a2991ac49b44b45cdeb9ffcb19bcc519250205210a32f395cff3742b  slopinux-live.iso
-e8267cfcc98cfd768f43f3c7359b0742a648941d9d60929954c42d9eb7a012c1  slopinux-live.iso.report
+commit 1e53eca24b1895aa160111ed0547f79d22cef90f
+3f2a67ea799b1acdb614496a0b1cd42bb8c2d44d0a36280a768763faf8c4de18  slopinux.iso
+a23bcefee94366d88f17c6bb31540bf89d7e2511e61b170f8a6ec6e8b9f9ad1e  slopinux.iso.report
+d82360933d92ae58de386a4ffa09c1f151a2bccd8dd72e8df248f74910c3b695  slopinux.iso.disk.report
+3cdcb9251d8643ccb1d145c745d4ab78ca4e5ac6bb978b88bcc493689ba3ced3  slopinux-live.iso
+28ea849f371402466373633162eac691253b42b1997bbf9b78da982dacd10559  slopinux-live.iso.report
